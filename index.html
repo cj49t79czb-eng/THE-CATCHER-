@@ -1,0 +1,4111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE CATCHER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Oswald:wght@600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05080f;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+    }
+    .font-sport {
+      font-family: 'Oswald', 'Noto Sans JP', sans-serif;
+      letter-spacing: 0.04em;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    #app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #04070d;
+    }
+    /* Top 2/3 First-Person Broadcast Viewport */
+    #viewport-wrapper {
+      position: relative;
+      width: 100%;
+      height: 66.666%;
+      overflow: hidden;
+      background: #0a1426;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* Subtle Catcher Mask Peripheral Frame */
+    #catcher-mask-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      background: radial-gradient(ellipse at 50% 48%, transparent 66%, rgba(3, 7, 18, 0.36) 92%, rgba(2, 6, 23, 0.72) 100%);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+    }
+    /* Ultra-Compact Broadcast TV Scorebug & Telemetry Glass */
+    .tv-bug {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(6, 11, 23, 0.92) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .tv-bug-accent {
+      background: linear-gradient(90deg, #0284c7 0%, #1d4ed8 100%);
+    }
+    /* Bottom 1/3 High-Precision Pro Catcher Tactical Monitor */
+    #control-pad {
+      position: relative;
+      width: 100%;
+      height: 33.334%;
+      background: linear-gradient(180deg, #0c1322 0%, #060a14 100%);
+      border-top: 3px solid #334155;
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+      padding: 6px 10px;
+    }
+    /* Monitor Bezel Frame */
+    #tactical-bezel {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 45%, #090d16 100%);
+      border: 2px solid #475569;
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 0 18px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      gap: 8px;
+    }
+    /* Glass Screen Surface with Subtle Telemetry Scanlines */
+    #tactical-screen {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(14, 116, 144, 0.18) 0%, rgba(2, 6, 23, 0.95) 85%),
+        repeating-linear-gradient(0deg, rgba(56, 189, 248, 0.03) 0px, rgba(56, 189, 248, 0.03) 1px, transparent 1px, transparent 3px);
+      border: 1.5px solid rgba(56, 189, 248, 0.38);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #tactical-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.01) 36%, transparent 52%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    #pad-strike-zone {
+      position: relative;
+      width: min(50vw, 224px);
+      height: 82%;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      border-radius: 6px;
+      background: rgba(8, 18, 36, 0.65);
+      box-shadow:
+        0 0 18px rgba(56, 189, 248, 0.25),
+        inset 0 0 16px rgba(56, 189, 248, 0.15);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      pointer-events: none;
+    }
+    .sz-cell {
+      border: 1px dashed rgba(56, 189, 248, 0.22);
+    }
+    #pad-cursor {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.85) 0%, rgba(245, 158, 11, 0.25) 58%, transparent 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.9);
+    }
+    #pad-cursor::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(56, 189, 248, 0.75);
+    }
+    #pad-cursor::after {
+      content: '';
+      position: absolute;
+      inset: 17px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 0 6px #fff;
+    }
+    @keyframes popIn {
+      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+      65% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes pulseSteal {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    .animate-steal {
+      animation: pulseSteal 0.65s infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .animate-live-dot {
+      animation: livePulse 1.3s infinite;
+    }
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      text-align: center;
+      pointer-events: auto;
+      overflow-y: auto;
+    }
+    .overlay-layer.hidden {
+      display: none !important;
+    }
+    .action-btn {
+      position: relative;
+      z-index: 70;
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+      cursor: pointer;
+    }
+    .chip-active {
+      background-color: #0284c7 !important;
+      border-color: #7dd3fc !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    /* Luxury Gold-Bordered Baseball Career Profile Card */
+    .career-profile-card {
+      background:
+        radial-gradient(circle at 82% 22%, rgba(29, 78, 216, 0.42) 0%, transparent 55%),
+        linear-gradient(165deg, #070d1c 0%, #0a1328 52%, #050914 100%);
+      border: 2px solid #d4af37;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.92),
+        inset 0 0 0 1px rgba(253, 224, 71, 0.35),
+        inset 0 0 28px rgba(15, 23, 42, 0.9);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 45%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(217, 119, 6, 0.45));
+    }
+    .rank-S { color: #f472b6; text-shadow: 0 0 8px rgba(244, 114, 182, 0.6); }
+    .rank-A { color: #fb7185; }
+    .rank-B { color: #fbbf24; }
+    .rank-C { color: #38bdf8; }
+    .rank-D { color: #4ade80; }
+    .rank-E { color: #94a3b8; }
+
+    /* Compact adjustments for short viewports / in-app browsers (Twitter/X, LINE, Instagram) */
+    @media (max-height: 700px) {
+      #gameover-overlay {
+        justify-content: flex-start;
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+      }
+      #gameover-overlay .career-profile-card {
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+      }
+      #gameover-overlay .card-header-row {
+        padding-bottom: 0.125rem;
+      }
+      #gameover-overlay .hero-banner-row {
+        padding-top: 0.125rem;
+        padding-bottom: 0.125rem;
+      }
+      #gameover-overlay .trophy-badge {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      #gameover-overlay .trophy-badge svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      #gameover-overlay .catcher-sil-box svg {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+      #gameover-overlay #result-title {
+        font-size: 0.9rem;
+        line-height: 1.15;
+        margin-top: 1px;
+      }
+      #gameover-overlay .points-rank-row {
+        padding-top: 0.125rem;
+        padding-bottom: 0.125rem;
+      }
+      #gameover-overlay #stat-score,
+      #gameover-overlay #prof-rank-num {
+        font-size: 1.25rem;
+        line-height: 1;
+      }
+      #gameover-overlay .radar-stats-row {
+        padding-top: 0.125rem;
+        padding-bottom: 0.125rem;
+      }
+      #gameover-overlay #profile-radar-canvas {
+        width: 66px !important;
+        height: 62px !important;
+      }
+      #gameover-overlay .chronology-row {
+        padding-top: 0.125rem;
+        padding-bottom: 0.125rem;
+        font-size: 9px;
+        line-height: 1.15;
+      }
+      #gameover-overlay .career-totals-bar {
+        margin-top: 0.15rem;
+        padding: 0.125rem 0.45rem;
+        font-size: 9.5px;
+      }
+      #gameover-overlay .gameover-actions {
+        margin-top: 0.25rem;
+      }
+      #gameover-overlay .gameover-actions button {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- TOP 2/3: 3D FIRST-PERSON BROADCAST VIEWPORT -->
+    <div id="viewport-wrapper">
+      <canvas id="game-canvas"></canvas>
+      <div id="catcher-mask-vignette"></div>
+
+      <!-- Ultra-Compact Top-Edge Broadcast HUD -->
+      <div class="absolute top-1 left-1.5 right-1.5 flex items-start justify-between gap-1.5 pointer-events-none z-20">
+        <!-- Slim 2-Line Top-Left Scorebug -->
+        <div class="tv-bug rounded-lg overflow-hidden w-auto max-w-[76%] sm:max-w-[70%] shrink-0">
+          <!-- Line 1: Level Badge + Stage Name + Team + Mode Badges + Total Score -->
+          <div class="tv-bug-accent px-2 py-0.5 flex items-center justify-between gap-2 border-b border-white/15">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-live-dot shrink-0"></span>
+              <span id="hud-level-badge" class="font-sport text-[10px] font-black px-1.5 py-0 rounded bg-slate-950/80 text-amber-300 border border-amber-400/40 shrink-0 whitespace-nowrap">LV.1</span>
+              <span id="hud-level-name" class="text-[10px] sm:text-[11px] font-black text-white whitespace-nowrap">高校野球時代</span>
+              <span id="hud-team-badge" class="text-[9px] font-bold px-1.5 py-0 rounded bg-slate-900/80 text-amber-200 whitespace-nowrap">星稜ヶ丘学園</span>
+              <span id="hud-mode-badge" class="hidden text-[9px] font-black px-1.5 py-0 rounded bg-amber-300 text-slate-950 shrink-0 whitespace-nowrap">練習</span>
+              <span id="hud-realspeed-badge" class="hidden text-[9px] font-black px-1.5 py-0 rounded bg-rose-500 text-white border border-rose-200/60 shrink-0 whitespace-nowrap">リアルスピード</span>
+            </div>
+            <div class="flex items-baseline gap-1 shrink-0 pl-1.5 border-l border-white/20 whitespace-nowrap">
+              <span class="font-mono-tech text-[8px] text-sky-200 font-bold">TOTAL</span>
+              <span id="hud-score" class="font-sport text-xs sm:text-sm font-bold text-amber-300 leading-none">0</span>
+            </div>
+          </div>
+
+          <!-- Line 2: Pitcher Hand/Form + Pitch Count + Stage Quota + Thin Progress Bar -->
+          <div class="px-2 py-0.5">
+            <div class="flex items-center justify-between gap-2 text-[10px] leading-tight whitespace-nowrap">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="hud-pitcher-hand" class="text-[9px] font-black px-1.5 py-0 rounded bg-blue-600 text-white whitespace-nowrap">右投</span>
+                <span id="hud-pitcher-form" class="text-[10px] font-bold text-sky-200 whitespace-nowrap">オーバースロー</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-200 shrink-0 whitespace-nowrap">
+                <span>球:<strong id="hud-pitch-count" class="text-sky-300 font-mono-tech">0/10</strong></span>
+                <span id="hud-quota-container">規定:<strong id="hud-stage-pts" class="text-emerald-400 font-mono-tech">0/700</strong></span>
+              </div>
+            </div>
+            <div id="hud-quota-bar-wrap" class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+              <div id="hud-quota-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slim Top-Right Radar Box -->
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <div class="tv-bug rounded-lg px-2 py-0.5 text-right min-w-[104px] sm:min-w-[126px]">
+            <div class="flex items-center justify-between gap-1 border-b border-slate-700/70 pb-0.5">
+              <span class="font-mono-tech text-[8px] text-sky-400 font-bold">RADAR</span>
+              <span id="hud-stadium-short" class="text-[8px] text-emerald-300 font-bold whitespace-nowrap">甲子園風</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-1 mt-0.5 leading-none whitespace-nowrap">
+              <span id="hud-vel-kmh" class="font-mono-tech text-[11px] sm:text-xs font-extrabold text-white">--- km/h</span>
+              <span id="hud-vel-mph" class="font-mono-tech text-[8px] text-slate-400">-- MPH</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 mt-0.5 leading-none whitespace-nowrap">
+              <span id="hud-pitch-type" class="text-[9px] font-black text-emerald-300">READY</span>
+              <span id="hud-spin-rpm" class="font-mono-tech text-[8px] text-amber-300">---- rpm</span>
+            </div>
+          </div>
+
+          <button id="btn-practice-exit" type="button" onclick="window.handleOpenPracticeMenu(event)" class="hidden action-btn tv-bug hover:bg-slate-800 border-sky-400/60 text-sky-300 font-black text-[9px] sm:text-[10px] px-2 py-0.5 rounded shadow active:scale-95 transition whitespace-nowrap">
+            球場・設定変更
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Runner Indicator tucked below top-left bar -->
+      <div id="runner-indicator" class="hidden absolute top-11 left-1.5 tv-bug border-amber-400/70 rounded px-2 py-0.5 flex items-center gap-1 pointer-events-none z-20 whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span class="text-[10px] font-black text-amber-300">一塁ランナーあり</span>
+      </div>
+
+      <!-- Stolen Base Alert -->
+      <div id="steal-banner" class="hidden absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none text-center w-11/12 max-w-sm">
+        <div class="bg-red-600/95 border-2 border-yellow-300 rounded-2xl px-4 py-2.5 shadow-2xl animate-steal">
+          <div class="text-yellow-300 font-black text-base sm:text-xl tracking-wider">⚡ 盗塁だ！ RUNNER GOING! ⚡</div>
+          <div id="steal-subtext" class="text-white font-bold text-xs sm:text-sm mt-0.5">捕球後、下モニターを下にフリックして二塁送球！</div>
+        </div>
+      </div>
+
+      <!-- Judgment Popup -->
+      <div id="judgment-popup" class="hidden absolute top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none text-center">
+        <div id="judgment-text" class="font-sport text-4xl sm:text-6xl font-black italic drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]">
+          EXCELLENT!
+        </div>
+        <div id="judgment-sub" class="text-xs sm:text-sm font-black bg-slate-950/90 px-3 py-1 rounded-full mt-1 inline-block border border-white/25">
+          +100 PTS
+        </div>
+      </div>
+
+      <!-- Stage Clear / Promotion Banner -->
+      <div id="levelup-banner" class="hidden absolute inset-0 bg-slate-950/85 flex flex-col items-center justify-center z-40 pointer-events-none px-4 text-center">
+        <div class="text-amber-400 font-sport text-xl tracking-widest">STAGE CLEAR!</div>
+        <div id="levelup-title" class="text-2xl sm:text-4xl font-black text-white mt-1 drop-shadow-lg">一軍昇格決定！</div>
+        <div id="levelup-desc" class="text-xs sm:text-sm text-sky-300 mt-2 font-bold">球速アップ＆変化球のキレが鋭くなる！</div>
+      </div>
+
+      <!-- Start Overlay -->
+      <div id="start-overlay" class="overlay-layer bg-slate-950/92 backdrop-blur-md">
+        <div class="inline-block px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-bold mb-1">
+          3D REAL STADIUM & BROADCAST EDITION
+        </div>
+        <h1 class="font-sport text-4xl sm:text-6xl font-black text-white tracking-wider drop-shadow-[0_4px_16px_rgba(56,189,248,0.35)]">
+          THE <span class="text-amber-400">CATCHER</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md mt-1.5 leading-relaxed">
+          リアル再現された<span class="text-emerald-300 font-bold">4つの専用3Dスタジアム</span>と<span class="text-sky-300 font-bold">TV中継レーダー</span>を搭載！<br/>
+          各ステージ10球で規定ポイント（通常: 高校700/二軍600/一軍・WBL500、リアルスピード: 全レベル300）を突破し、ドラフト指名から世界リーグ制覇を目指せ！
+        </p>
+        <div class="grid grid-cols-3 gap-2 max-w-md w-full mt-3 text-[11px] sm:text-xs">
+          <div class="bg-slate-900/90 border border-amber-400/40 rounded-lg p-2">
+            <div class="font-black text-amber-400">EXCELLENT</div>
+            <div class="text-slate-300 mt-0.5">芯で捕球 (+100)</div>
+          </div>
+          <div class="bg-slate-900/90 border border-sky-400/40 rounded-lg p-2">
+            <div class="font-black text-sky-400">GOOD / BAD</div>
+            <div class="text-slate-300 mt-0.5">端(+50) / 逸球(0)</div>
+          </div>
+          <div class="bg-slate-900/90 border border-rose-400/40 rounded-lg p-2">
+            <div class="font-black text-rose-400">盗塁阻止</div>
+            <div class="text-slate-300 mt-0.5">下フリック (+250)</div>
+          </div>
+        </div>
+
+        <div class="flex flex-row flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-4 w-full max-w-xl">
+          <button id="btn-start" type="button" onclick="window.handleStartClick(event)" class="action-btn flex-1 min-w-[155px] px-4 py-3 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/30 active:scale-95 transition whitespace-nowrap">
+            PLAY BALL (キャリア開始)
+          </button>
+          <button id="btn-practice" type="button" onclick="window.handleOpenPracticeMenu(event)" class="action-btn flex-1 min-w-[115px] px-4 py-3 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-xs sm:text-sm border border-sky-300/40 shadow-lg shadow-sky-500/25 active:scale-95 transition whitespace-nowrap">
+            練習モード
+          </button>
+          <button id="btn-real-speed" type="button" onclick="window.handleStartRealSpeedClick(event)" class="action-btn flex-1 min-w-[140px] px-4 py-3 rounded-full bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black text-xs sm:text-sm border border-rose-200/50 shadow-lg shadow-rose-600/30 active:scale-95 transition whitespace-nowrap">
+            リアルスピードモード
+          </button>
+        </div>
+      </div>
+
+      <!-- NPB-Style Draft / WBL-Style Offer Selection Overlay -->
+      <div id="selection-overlay" class="overlay-layer hidden bg-slate-950/95 backdrop-blur-md">
+        <div id="sel-badge" class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-xs font-black mb-1">
+          JBL DRAFT MEETING
+        </div>
+        <h2 id="sel-title" class="text-xl sm:text-3xl font-black text-white">ジャパンベースボールリーグ ドラフト会議</h2>
+        <p id="sel-subtitle" class="text-xs sm:text-sm text-sky-300 font-bold mt-1">
+          高校成績: 750 PTS — ドラフト1位単独指名！
+        </p>
+        <div class="text-[11px] text-slate-300 mt-0.5 mb-2.5">入団・契約する球団をタップして選択してください</div>
+
+        <div id="sel-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg text-left">
+        </div>
+      </div>
+
+      <!-- Practice Mode Configuration & Stadium/Level Selection Overlay -->
+      <div id="practice-overlay" class="overlay-layer hidden bg-slate-950/94 backdrop-blur-md">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-black mb-1">
+          PRACTICE MODE SETTINGS
+        </div>
+        <h2 class="text-lg sm:text-2xl font-black text-white">練習モード設定・球場選択</h2>
+
+        <div class="w-full max-w-lg mt-1.5 bg-slate-900/90 border border-slate-700/80 rounded-xl p-2 text-left">
+          <div class="text-[11px] font-bold text-slate-300 mb-1">1. 投球スピード（到達時間）</div>
+          <div class="grid grid-cols-2 gap-1.5 text-xs font-black">
+            <button type="button" data-prac-speed="STANDARD" onclick="window.selectPracticeSpeed('STANDARD', event)" class="action-btn prac-speed-btn chip-active py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              通常スピード
+            </button>
+            <button type="button" data-prac-speed="REAL" onclick="window.selectPracticeSpeed('REAL', event)" class="action-btn prac-speed-btn py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              リアルスピード (1.0x実時間)
+            </button>
+          </div>
+
+          <div class="text-[11px] font-bold text-slate-300 mt-1.5 mb-1">2. ピッチャーの利き腕</div>
+          <div class="grid grid-cols-3 gap-1.5 text-xs font-black">
+            <button type="button" data-prac-hand="RANDOM" onclick="window.selectPracticeHand('RANDOM', event)" class="action-btn prac-hand-btn chip-active py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              ランダム
+            </button>
+            <button type="button" data-prac-hand="R" onclick="window.selectPracticeHand('R', event)" class="action-btn prac-hand-btn py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              右投げ (左足上げ)
+            </button>
+            <button type="button" data-prac-hand="L" onclick="window.selectPracticeHand('L', event)" class="action-btn prac-hand-btn py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              左投げ (右足上げ)
+            </button>
+          </div>
+
+          <div class="text-[11px] font-bold text-slate-300 mt-1.5 mb-1">3. 投球フォーム</div>
+          <div class="grid grid-cols-5 gap-1 text-[10px] sm:text-xs font-black">
+            <button type="button" data-prac-form="RANDOM" onclick="window.selectPracticeForm('RANDOM', event)" class="action-btn prac-form-btn chip-active py-1.5 px-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              ランダム
+            </button>
+            <button type="button" data-prac-form="OVERHAND" onclick="window.selectPracticeForm('OVERHAND', event)" class="action-btn prac-form-btn py-1.5 px-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              オーバー
+            </button>
+            <button type="button" data-prac-form="THREE_QUARTER" onclick="window.selectPracticeForm('THREE_QUARTER', event)" class="action-btn prac-form-btn py-1.5 px-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              スリーQ
+            </button>
+            <button type="button" data-prac-form="SIDEARM" onclick="window.selectPracticeForm('SIDEARM', event)" class="action-btn prac-form-btn py-1.5 px-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              サイド
+            </button>
+            <button type="button" data-prac-form="SUBMARINE" onclick="window.selectPracticeForm('SUBMARINE', event)" class="action-btn prac-form-btn py-1.5 px-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 transition">
+              アンダー
+            </button>
+          </div>
+        </div>
+
+        <div class="text-[11px] font-bold text-slate-300 mt-1.5 mb-1 w-full max-w-lg text-left">4. 球場・レベルを選んで開始（10球ごとに各レベル盗塁1回以上保証）</div>
+        <div class="grid grid-cols-2 gap-1.5 w-full max-w-lg text-left">
+          <button type="button" onclick="window.handleStartPracticeLevel(0, event)" class="action-btn bg-slate-900/95 hover:bg-slate-800 border border-amber-400/50 rounded-xl p-2 transition active:scale-98 shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">LV.1</span>
+              <span class="font-sport text-[11px] text-amber-300 font-bold">130〜143 km/h</span>
+            </div>
+            <div class="text-xs sm:text-sm font-black text-white mt-1">高校野球時代</div>
+            <div class="text-[10px] text-emerald-300">🏟 聖地・甲子園風デイゲーム</div>
+          </button>
+
+          <button type="button" onclick="window.handleStartPracticeLevel(1, event)" class="action-btn bg-slate-900/95 hover:bg-slate-800 border border-emerald-400/50 rounded-xl p-2 transition active:scale-98 shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950">LV.2</span>
+              <span class="font-sport text-[11px] text-emerald-300 font-bold">142〜151 km/h</span>
+            </div>
+            <div class="text-xs sm:text-sm font-black text-white mt-1">JBL 二軍</div>
+            <div class="text-[10px] text-orange-300">🏟 ファーム球場・夕暮れ</div>
+          </button>
+
+          <button type="button" onclick="window.handleStartPracticeLevel(2, event)" class="action-btn bg-slate-900/95 hover:bg-slate-800 border border-sky-400/50 rounded-xl p-2 transition active:scale-98 shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-sky-400 text-slate-950">LV.3</span>
+              <span class="font-sport text-[11px] text-sky-300 font-bold">148〜159 km/h</span>
+            </div>
+            <div class="text-xs sm:text-sm font-black text-white mt-1">JBL 一軍</div>
+            <div class="text-[10px] text-sky-300">🏟 都市型ナイタースタジアム</div>
+          </button>
+
+          <button type="button" onclick="window.handleStartPracticeLevel(3, event)" class="action-btn bg-slate-900/95 hover:bg-slate-800 border border-rose-400/50 rounded-xl p-2 transition active:scale-98 shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white">LV.4</span>
+              <span class="font-sport text-[11px] text-rose-300 font-bold">155〜168 km/h</span>
+            </div>
+            <div class="text-xs sm:text-sm font-black text-white mt-1">WBL ワールドリーグ</div>
+            <div class="text-[10px] text-rose-300">🏟 クラシックボールパーク</div>
+          </button>
+        </div>
+
+        <button id="btn-practice-back" type="button" onclick="window.handleBackToTitle(event)" class="action-btn mt-2.5 px-6 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black text-xs active:scale-95 transition">
+          ← タイトルへ戻る
+        </button>
+      </div>
+
+      <!-- Luxury Baseball Career Profile Card Overlay (Game Over / All Clear) -->
+      <div id="gameover-overlay" class="overlay-layer hidden bg-slate-950/95 backdrop-blur-md justify-between sm:justify-center py-1 px-2 overflow-y-auto">
+        <div class="career-profile-card w-full max-w-[420px] px-2.5 py-1 text-left mx-auto my-auto shrink-0">
+          <!-- Top Card Header -->
+          <div class="card-header-row flex items-center justify-between border-b border-amber-400/30 pb-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="font-sport text-xs sm:text-sm font-black tracking-wider text-amber-300 leading-none">THE CATCHER</span>
+              <span id="prof-clear-tag" class="text-[8px] sm:text-[9px] font-black px-1.5 py-0 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 leading-tight">CAREER END</span>
+            </div>
+            <div id="prof-life-count" class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0 rounded border border-amber-400/60 bg-slate-900/90 text-amber-200 leading-tight">
+              1回目の野球人生
+            </div>
+          </div>
+
+          <!-- Hero Banner: Emblem + Granular Title + Catcher Gear Illustration -->
+          <div class="hero-banner-row relative flex items-center justify-between gap-1.5 py-0.5 border-b border-amber-400/25">
+            <div class="flex items-center gap-2 z-10 min-w-0 flex-1">
+              <!-- Golden Trophy Laurel SVG Emblem -->
+              <div class="trophy-badge shrink-0 w-8 h-8 rounded-full bg-gradient-to-b from-amber-500/25 to-amber-900/40 border border-amber-400/70 flex items-center justify-center shadow-[0_0_12px_rgba(251,191,36,0.35)]">
+                <svg viewBox="0 0 64 64" class="w-6 h-6">
+                  <defs>
+                    <linearGradient id="goldCup" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fef08a"/>
+                      <stop offset="50%" stop-color="#f59e0b"/>
+                      <stop offset="100%" stop-color="#b45309"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M18 14 H46 V26 C46 36 39 42 32 42 C25 42 18 36 18 26 Z" fill="url(#goldCup)"/>
+                  <path d="M18 18 H11 C11 26 14 30 19 30" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                  <path d="M46 18 H53 C53 26 50 30 45 30" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                  <rect x="29" y="42" width="6" height="8" fill="url(#goldCup)"/>
+                  <rect x="22" y="50" width="20" height="5" rx="2" fill="url(#goldCup)"/>
+                  <circle cx="32" cy="26" r="6" fill="#ffffff" opacity="0.9"/>
+                  <path d="M28 22 Q32 26 28 30 M36 22 Q32 26 36 30" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+                </svg>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="text-[8px] font-bold tracking-wider text-amber-300/80 uppercase leading-none">ACQUIRED TITLE // 獲得称号</div>
+                <div id="result-title" class="gold-gradient-text text-sm sm:text-base font-black leading-tight truncate mt-0.5">
+                  泥だらけのブルペン捕手
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap leading-none">
+                  <span id="prof-team-name" class="text-[10px] sm:text-[11px] font-black text-white">星稜ヶ丘学園</span>
+                  <span class="text-[8.5px] font-black px-1 py-0 rounded bg-slate-800 border border-amber-300/60 text-amber-200 leading-tight">捕手</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Stylized Catcher Mask & Mitt Silhouette Art -->
+            <div class="catcher-sil-box shrink-0 opacity-80 pointer-events-none">
+              <svg viewBox="0 0 80 80" class="w-7 h-7 sm:w-8 sm:h-8">
+                <defs>
+                  <linearGradient id="catcherSil" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#64748b" stop-opacity="0.45"/>
+                  </linearGradient>
+                </defs>
+                <path d="M24 26 C24 14 52 14 54 28 L56 36 L22 36 Z" fill="url(#catcherSil)"/>
+                <path d="M16 32 L26 32 L24 36 L14 35 Z" fill="#cbd5e1"/>
+                <rect x="24" y="34" width="26" height="18" rx="7" fill="none" stroke="#94a3b8" stroke-width="2.2"/>
+                <line x1="25" y1="40" x2="49" y2="40" stroke="#94a3b8" stroke-width="1.8"/>
+                <line x1="25" y1="46" x2="49" y2="46" stroke="#94a3b8" stroke-width="1.8"/>
+                <line x1="37" y1="34" x2="37" y2="52" stroke="#94a3b8" stroke-width="1.8"/>
+                <path d="M20 54 L56 54 L62 74 L14 74 Z" fill="url(#catcherSil)"/>
+                <circle cx="18" cy="58" r="11" fill="#d97706" opacity="0.85" stroke="#fef08a" stroke-width="1.5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Big 2-Column Highlight Row: Total Points & National Rank -->
+          <div class="points-rank-row grid grid-cols-2 divide-x divide-amber-400/25 py-0.5 border-b border-amber-400/25">
+            <div class="pr-2 text-center">
+              <div class="text-[8.5px] font-bold text-amber-200/80 leading-none">総合ポイント</div>
+              <div id="stat-score" class="gold-gradient-text font-sport text-xl sm:text-2xl font-black leading-none mt-0.5">0</div>
+            </div>
+            <div class="pl-2 text-center">
+              <div class="text-[8.5px] font-bold text-amber-200/80 leading-none">全国同世代 50,000人中</div>
+              <div class="flex items-baseline justify-center gap-0.5 mt-0.5 leading-none">
+                <span id="prof-rank-num" class="gold-gradient-text font-sport text-xl sm:text-2xl font-black leading-none">24,810</span>
+                <span class="text-[10px] font-black text-amber-300 leading-none">位</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Section: Compact Hexagonal Radar Chart + 6-Stat Matrix -->
+          <div class="radar-stats-row grid grid-cols-12 gap-1 items-center py-0.5 border-b border-amber-400/25">
+            <div class="col-span-5 flex items-center justify-center">
+              <canvas id="profile-radar-canvas" width="84" height="78" class="w-[78px] h-[72px] sm:w-[96px] sm:h-[90px]"></canvas>
+            </div>
+            <div class="col-span-7 grid grid-cols-2 gap-x-2 gap-y-0 text-[10px] leading-tight">
+              <div class="flex items-center justify-between border-b border-slate-800/80 py-0.5 leading-none">
+                <span class="text-[9.5px] font-bold text-slate-300">キャッチ</span>
+                <span class="font-sport text-xs font-black"><span id="r-catch-grade" class="rank-B mr-0.5">B</span><span id="r-catch-val" class="text-white">72</span></span>
+              </div>
+              <div class="flex items-center justify-between border-b border-slate-800/80 py-0.5 leading-none">
+                <span class="text-[9.5px] font-bold text-slate-300">ブロッキング</span>
+                <span class="font-sport text-xs font-black"><span id="r-block-grade" class="rank-B mr-0.5">B</span><span id="r-block-val" class="text-white">70</span></span>
+              </div>
+              <div class="flex items-center justify-between border-b border-slate-800/80 py-0.5 leading-none">
+                <span class="text-[9.5px] font-bold text-slate-300">肩力</span>
+                <span class="font-sport text-xs font-black"><span id="r-arm-grade" class="rank-C mr-0.5">C</span><span id="r-arm-val" class="text-white">68</span></span>
+              </div>
+              <div class="flex items-center justify-between border-b border-slate-800/80 py-0.5 leading-none">
+                <span class="text-[9.5px] font-bold text-slate-300">配球眼</span>
+                <span class="font-sport text-xs font-black"><span id="r-eye-grade" class="rank-B mr-0.5">B</span><span id="r-eye-val" class="text-white">74</span></span>
+              </div>
+              <div class="flex items-center justify-between border-b border-slate-800/80 py-0.5 leading-none">
+                <span class="text-[9.5px] font-bold text-slate-300">俊敏性</span>
+                <span class="font-sport text-xs font-black"><span id="r-agi-grade" class="rank-B mr-0.5">B</span><span id="r-agi-val" class="text-white">71</span></span>
+              </div>
+              <div class="flex items-center justify-between border-b border-slate-800/80 py-0.5 leading-none">
+                <span class="text-[9.5px] font-bold text-slate-300">精神力</span>
+                <span class="font-sport text-xs font-black"><span id="r-men-grade" class="rank-A mr-0.5">A</span><span id="r-men-val" class="text-white">80</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Career Chronology Table (4 Stages) -->
+          <div class="chronology-row py-0.5 space-y-0 text-[9.5px] sm:text-[10px] leading-tight border-b border-amber-400/25">
+            <div class="flex items-center justify-between gap-1.5 py-[1px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 w-8 text-center py-0 rounded bg-slate-800 border border-amber-400/40 text-amber-200 font-bold text-[8.5px] leading-tight">高校</span>
+                <span id="chron-hs-desc" class="text-slate-100 font-bold truncate">地方大会活躍</span>
+              </div>
+              <span id="chron-hs-role" class="shrink-0 text-amber-300 font-bold text-[8.5px]">正捕手</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 py-[1px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 w-8 text-center py-0 rounded bg-slate-800 border border-amber-400/40 text-amber-200 font-bold text-[8.5px] leading-tight">二軍</span>
+                <span id="chron-farm-desc" class="text-slate-400 font-bold truncate">未到達</span>
+              </div>
+              <span id="chron-farm-role" class="shrink-0 text-slate-400 font-bold text-[8.5px]">-</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 py-[1px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 w-8 text-center py-0 rounded bg-slate-800 border border-amber-400/40 text-amber-200 font-bold text-[8.5px] leading-tight">一軍</span>
+                <span id="chron-npb-desc" class="text-slate-400 font-bold truncate">未到達</span>
+              </div>
+              <span id="chron-npb-role" class="shrink-0 text-slate-400 font-bold text-[8.5px]">-</span>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 py-[1px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="shrink-0 w-8 text-center py-0 rounded bg-slate-800 border border-amber-400/40 text-amber-200 font-bold text-[8.5px] leading-tight">WBL</span>
+                <span id="chron-mlb-desc" class="text-slate-400 font-bold truncate">未到達</span>
+              </div>
+              <span id="chron-mlb-role" class="shrink-0 text-slate-400 font-bold text-[8.5px]">-</span>
+            </div>
+          </div>
+
+          <!-- Bottom Career Totals Strip -->
+          <div class="career-totals-bar mt-0.5 bg-slate-950/90 border border-amber-400/35 rounded-md px-2 py-0.5 flex items-center justify-between text-[10px] leading-none">
+            <span class="text-amber-200 font-bold">通算成績</span>
+            <div class="flex items-center gap-2.5 font-bold text-white">
+              <span>EX <strong id="stat-ex" class="font-sport text-xs text-amber-300">0</strong>回</span>
+              <span>GD <strong id="stat-gd" class="font-sport text-xs text-sky-300">0</strong>回</span>
+              <span>盗塁阻止 <strong id="stat-cs" class="font-sport text-xs text-rose-400">0</strong>回</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Below Profile Card -->
+        <div class="gameover-actions flex flex-row flex-wrap items-center justify-center gap-2.5 mt-1 shrink-0">
+          <button id="btn-restart" type="button" onclick="window.handleRestartClick(event)" class="action-btn px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/30 active:scale-95 transition leading-none">
+            もう一度挑戦する
+          </button>
+          <button id="btn-result-title" type="button" onclick="window.handleBackToTitle(event)" class="action-btn px-4 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black text-xs active:scale-95 transition leading-none">
+            タイトルへ戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM 1/3: PRO CATCHER TACTICAL MONITOR & TOUCH CONTROLLER -->
+    <div id="control-pad">
+      <div id="tactical-bezel">
+        <!-- Left Monitor Telemetry Side Panel -->
+        <div class="hidden sm:flex flex-col justify-between h-full w-28 bg-slate-950/90 border border-slate-700/80 rounded-lg p-2 text-left pointer-events-none">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="font-mono-tech text-[10px] font-extrabold text-emerald-300">MITT LINK</span>
+            </div>
+            <div class="font-mono-tech text-[9px] text-slate-400 mt-1">X-POS: <span id="mon-pos-x" class="text-sky-300">+0.00</span></div>
+            <div class="font-mono-tech text-[9px] text-slate-400">Y-POS: <span id="mon-pos-y" class="text-sky-300">+0.00</span></div>
+          </div>
+          <div class="border-t border-slate-800 pt-1">
+            <div class="font-mono-tech text-[9px] text-amber-300 font-bold">2B POP TIME</div>
+            <div id="mon-pop-time" class="font-mono-tech text-xs font-extrabold text-white">1.88 SEC</div>
+          </div>
+        </div>
+
+        <!-- Center Interactive Strike-Zone Monitor Screen -->
+        <div id="tactical-screen">
+          <div class="absolute top-1.5 left-2.5 font-mono-tech text-[10px] font-bold text-sky-300/90 pointer-events-none flex items-center gap-1.5 z-10">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
+            <span>CATCHER TACTICAL PAD // 指でなぞってミット移動</span>
+          </div>
+
+          <div id="flick-hint-badge" class="hidden absolute top-1.5 right-2.5 text-[10px] sm:text-xs font-black text-rose-200 bg-rose-600/95 border border-yellow-300 px-2 py-0.5 rounded pointer-events-none animate-bounce z-10">
+            ↓ 下フリックで二塁送球！
+          </div>
+
+          <div id="pad-strike-zone">
+            <div class="sz-cell"></div><div class="sz-cell"></div><div class="sz-cell"></div>
+            <div class="sz-cell"></div><div class="sz-cell"></div><div class="sz-cell"></div>
+            <div class="sz-cell"></div><div class="sz-cell"></div><div class="sz-cell"></div>
+            <div id="pad-cursor"></div>
+          </div>
+
+          <div class="absolute bottom-1 right-2.5 font-mono-tech text-[9px] text-slate-400/80 pointer-events-none z-10">
+            THE CATCHER TELEMETRY
+          </div>
+        </div>
+
+        <!-- Right Monitor Status LEDs & Legend -->
+        <div class="hidden sm:flex flex-col justify-between h-full w-28 bg-slate-950/90 border border-slate-700/80 rounded-lg p-2 text-left pointer-events-none">
+          <div>
+            <div class="font-mono-tech text-[10px] font-extrabold text-sky-300">ZONE GUIDE</div>
+            <div class="flex items-center gap-1.5 mt-1.5 text-[10px] text-amber-300 font-bold">
+              <span class="w-2.5 h-2.5 rounded-full border border-amber-300 bg-amber-400/40"></span>
+              <span>芯 (+100)</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1 text-[10px] text-sky-300 font-bold">
+              <span class="w-2.5 h-2.5 rounded-full border border-sky-400 bg-sky-400/30"></span>
+              <span>枠内 (+50)</span>
+            </div>
+          </div>
+          <div class="border-t border-slate-800 pt-1">
+            <div class="font-mono-tech text-[9px] text-slate-400">STEAL THROW</div>
+            <div class="text-[10px] font-black text-rose-400">SWIPE DOWN ↓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js Loader with Fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      /**
+       * =========================================================================
+       * 1. SOUND ENGINE (WEB AUDIO API - CRISP LEATHER CATCH & CLEAN CALL CHIMES)
+       * =========================================================================
+       */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+        }
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (_) {}
+        }
+        playCatch(quality) {
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            if (quality === 'BAD') {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(105, now);
+              osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+              gain.gain.setValueAtTime(0.36, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.19);
+              return;
+            }
+            const isEx = quality === 'EXCELLENT';
+            const bufferSize = Math.floor(this.ctx.sampleRate * (isEx ? 0.16 : 0.12));
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * (isEx ? 0.032 : 0.024)));
+            }
+            const whiteNoise = this.ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(isEx ? 1480 : 960, now);
+            filter.Q.setValueAtTime(isEx ? 1.85 : 1.25, now);
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(isEx ? 1.1 : 0.72, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, now + (isEx ? 0.15 : 0.11));
+            whiteNoise.connect(filter);
+            filter.connect(noiseGain);
+            noiseGain.connect(this.ctx.destination);
+            whiteNoise.start(now);
+
+            const punchOsc = this.ctx.createOscillator();
+            const punchGain = this.ctx.createGain();
+            punchOsc.type = 'sine';
+            punchOsc.frequency.setValueAtTime(isEx ? 225 : 165, now);
+            punchOsc.frequency.exponentialRampToValueAtTime(48, now + 0.12);
+            punchGain.gain.setValueAtTime(isEx ? 0.8 : 0.52, now);
+            punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            punchOsc.connect(punchGain);
+            punchGain.connect(this.ctx.destination);
+            punchOsc.start(now);
+            punchOsc.stop(now + 0.14);
+
+            if (isEx) {
+              const chime = this.ctx.createOscillator();
+              const cGain = this.ctx.createGain();
+              chime.type = 'triangle';
+              chime.frequency.setValueAtTime(880, now + 0.02);
+              chime.frequency.setValueAtTime(1318.5, now + 0.07);
+              cGain.gain.setValueAtTime(0.15, now + 0.02);
+              cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+              chime.connect(cGain);
+              cGain.connect(this.ctx.destination);
+              chime.start(now + 0.02);
+              chime.stop(now + 0.25);
+            }
+          } catch (_) {}
+        }
+        playThrow() {
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const bufferSize = Math.floor(this.ctx.sampleRate * 0.16);
+            const buf = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(420, now);
+            filter.frequency.exponentialRampToValueAtTime(1500, now + 0.15);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now);
+          } catch (_) {}
+        }
+        playCall(isOut) {
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            if (isOut) {
+              osc.frequency.setValueAtTime(523.25, now);
+              osc.frequency.setValueAtTime(783.99, now + 0.07);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.085, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.21);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.22);
+            } else {
+              osc.frequency.setValueAtTime(293.66, now);
+              osc.frequency.setValueAtTime(220.00, now + 0.08);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.075, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.20);
+            }
+          } catch (_) {}
+        }
+      }
+      const sound = new SoundEngine();
+
+      /**
+       * =========================================================================
+       * 2. LEVEL DEFINITIONS, FICTIONAL CLUB POOLS, STADIUM THEMES & PITCH PHYSICS
+       * =========================================================================
+       */
+      const DEFAULT_HS_TEAM = '星稜ヶ丘学園';
+      const MOUND_DISTANCE_M = 18.44;
+      const STANDARD_FLIGHT_TIME_MULTIPLIER = 1.518;
+      const REAL_SPEED_FLIGHT_TIME_MULTIPLIER = 1.0;
+      const REAL_SPEED_QUOTA_ALL_LEVELS = 300;
+      const PITCHES_PER_LEVEL = 10;
+      const CAUGHT_STEALING_POINTS = 250;
+
+      const JBL_CLUBS = [
+        { id: 'solaris', name: '九州ソラリス', league: 'パシフィック・リーグ', badgeBg: '#eab308', badgeText: '#0f172a', scout: 'スカウト評: 「抜群のキャッチング技術。次世代の正捕手候補だ」', desc: '圧倒的選手層と剛腕揃いの常勝軍団！' },
+        { id: 'tigers_k', name: '浪速ストライカーズ', league: 'セントラル・リーグ', badgeBg: '#facc15', badgeText: '#0f172a', scout: 'スカウト評: 「大歓声の中でも動じない強心臓を高く評価！」', desc: '熱狂的なファンが待つ伝統球団の扇の要へ！' },
+        { id: 'titans', name: '東京タイタンズ', league: 'セントラル・リーグ', badgeBg: '#f97316', badgeText: '#0f172a', scout: 'スカウト評: 「精密機械のようなミット捌きが魅力」', desc: '球界の盟主で日本一の司令塔を目指せ！' },
+        { id: 'marines_b', name: 'みなとベイスターズ', league: 'セントラル・リーグ', badgeBg: '#38bdf8', badgeText: '#0f172a', scout: 'スカウト評: 「多彩な変化球を受ける柔らかな捕球が光る」', desc: '強力打線と個性派投手陣をリードせよ！' },
+        { id: 'voyagers', name: '北見ボイジャーズ', league: 'パシフィック・リーグ', badgeBg: '#0ea5e9', badgeText: '#ffffff', scout: 'スカウト評: 「若手主体のチームで即戦力として期待している」', desc: '新世代の育成球団。1年目から一軍抜擢のチャンス！' },
+        { id: 'monarchs', name: '関西モナークス', league: 'パシフィック・リーグ', badgeBg: '#1e3a8a', badgeText: '#fde047', scout: 'スカウト評: 「150km超の剛速球を難なく止める壁性能が魅力」', desc: '球界屈指の投手王国を支える女房役となれ！' }
+      ];
+
+      const WBL_CLUBS = [
+        { id: 'valkyries', name: 'ロサンゼルス・ヴァルキリーズ', league: 'WBL 西地区', badgeBg: '#2563eb', badgeText: '#ffffff', scout: 'GMオファー: 「世界連覇のラストピースとして君の守備が必要だ」', desc: 'スター軍団の正捕手オファー。世界一の頂点へ！' },
+        { id: 'imperials', name: 'ニューヨーク・インペリアルズ', league: 'WBL 東地区', badgeBg: '#1e3a8a', badgeText: '#ffffff', scout: 'GMオファー: 「ピンストライプの正捕手として黄金時代を築こう」', desc: '優勝回数を誇る名門。剛速球投手陣を操る司令塔へ！' },
+        { id: 'corsairs', name: 'サンディエゴ・コルセアーズ', league: 'WBL 西地区', badgeBg: '#ca8a04', badgeText: '#ffffff', scout: 'GMオファー: 「エリート投手陣が君とのバッテリーを熱望している」', desc: '強烈な変化球を投じる投手陣が君を求める！' },
+        { id: 'crimson_sox', name: 'ボストン・クリムゾンソックス', league: 'WBL 東地区', badgeBg: '#dc2626', badgeText: '#ffffff', scout: 'GMオファー: 「伝統のグリーンウォールを背負う女房役を求む」', desc: '歴史と熱狂が交錯する名門からの熱烈オファー！' },
+        { id: 'pioneers', name: 'シカゴ・パイオニアーズ', league: 'WBL 中地区', badgeBg: '#0284c7', badgeText: '#ffffff', scout: 'GMオファー: 「海風を読み切る頭脳派捕手として迎えたい」', desc: '古豪パイオニアーズの正捕手候補オファー！' }
+      ];
+
+      const DELIVERY_FORMS = {
+        OVERHAND: {
+          key: 'OVERHAND',
+          label: 'オーバースロー',
+          releaseXBase: -0.17,
+          releaseY: 2.04,
+          arcLift: 0.10,
+          speedBonus: 1.02,
+          horizBreakMult: 0.85,
+          vertBreakMult: 1.24,
+          armSlotRad: 0.16,
+          spineTiltRad: 0.18,
+          trunkFlexRad: 0.42,
+          legKickHeight: 1.32,
+          hipDropY: 0.06,
+          pitches: ['4シーム', 'カーブ', 'フォーク', 'スライダー', 'チェンジアップ']
+        },
+        THREE_QUARTER: {
+          key: 'THREE_QUARTER',
+          label: 'スリークォーター',
+          releaseXBase: -0.32,
+          releaseY: 1.82,
+          arcLift: 0.14,
+          speedBonus: 1.00,
+          horizBreakMult: 1.02,
+          vertBreakMult: 1.00,
+          armSlotRad: 0.65,
+          spineTiltRad: 0.34,
+          trunkFlexRad: 0.34,
+          legKickHeight: 1.15,
+          hipDropY: 0.08,
+          pitches: ['4シーム', 'スライダー', 'カーブ', 'フォーク', 'チェンジアップ', 'カットボール', 'シュート']
+        },
+        SIDEARM: {
+          key: 'SIDEARM',
+          label: 'サイドスロー',
+          releaseXBase: -0.58,
+          releaseY: 1.32,
+          arcLift: 0.17,
+          speedBonus: 0.96,
+          horizBreakMult: 1.35,
+          vertBreakMult: 0.72,
+          armSlotRad: 1.48,
+          spineTiltRad: 0.56,
+          trunkFlexRad: 0.26,
+          legKickHeight: 0.92,
+          hipDropY: 0.14,
+          pitches: ['スライダー', 'シュート', '4シーム', 'チェンジアップ', 'カットボール']
+        },
+        SUBMARINE: {
+          key: 'SUBMARINE',
+          label: 'アンダースロー',
+          releaseXBase: -0.52,
+          releaseY: 0.68,
+          arcLift: 0.38,
+          speedBonus: 0.90,
+          horizBreakMult: 1.38,
+          vertBreakMult: 0.82,
+          armSlotRad: 2.38,
+          spineTiltRad: -0.78,
+          trunkFlexRad: 0.52,
+          legKickHeight: 0.82,
+          hipDropY: 0.25,
+          pitches: ['4シーム', 'スライダー', 'シュート', 'チェンジアップ', 'カーブ']
+        }
+      };
+
+      const FORM_KEYS = ['OVERHAND', 'THREE_QUARTER', 'SIDEARM', 'SUBMARINE'];
+
+      const LEVELS = [
+        {
+          id: 1,
+          name: '高校野球時代',
+          shortName: '高校野球',
+          stadiumName: '🏟 聖地・甲子園風デイゲーム',
+          stadiumShort: '甲子園風',
+          quota: 700,
+          speedRange: [130, 143],
+          breakPower: 0.72,
+          breakStartT: 0.36,
+          pitches: ['4シーム', 'カーブ', 'スライダー', 'チェンジアップ'],
+          allowedForms: ['OVERHAND', 'THREE_QUARTER', 'SIDEARM'],
+          theme: {
+            skyTop: '#1d4ed8',
+            skyMid: '#60a5fa',
+            skyBot: '#bae6fd',
+            fogHex: 0x93c5fd,
+            fogDensity: 0.0024,
+            grassLight: '#288a28',
+            grassDark: '#1f701f',
+            dirtBase: '#332e2b',
+            dirtSpeck: '#1c1917',
+            grass2DTop: '#1e7b1e',
+            grass2DBot: '#2e9e2e',
+            dirt2D: '#332e2b',
+            fenceHex: 0x166534,
+            scoreboardBg: 0x064e3b,
+            scoreboardAccent: '#fef08a',
+            hemiSky: 0xffffff,
+            hemiGround: 0x1e4d2b,
+            hemiInt: 1.4,
+            dirColor: 0xfffbeb,
+            dirInt: 1.65
+          }
+        },
+        {
+          id: 2,
+          name: 'JBL 二軍',
+          shortName: 'JBL二軍',
+          stadiumName: '🏟 ファーム球場・夕暮れ',
+          stadiumShort: 'ファーム夕暮',
+          quota: 600,
+          speedRange: [142, 151],
+          breakPower: 0.80,
+          breakStartT: 0.34,
+          pitches: ['4シーム', 'カーブ', 'スライダー', 'フォーク', 'チェンジアップ'],
+          allowedForms: ['OVERHAND', 'THREE_QUARTER', 'SIDEARM', 'SUBMARINE'],
+          theme: {
+            skyTop: '#2e1065',
+            skyMid: '#9a3412',
+            skyBot: '#fb923c',
+            fogHex: 0xfdba74,
+            fogDensity: 0.0036,
+            grassLight: '#33732c',
+            grassDark: '#265c21',
+            dirtBase: '#9a5b32',
+            dirtSpeck: '#6b3e21',
+            grass2DTop: '#235920',
+            grass2DBot: '#367a30',
+            dirt2D: '#9a5b32',
+            fenceHex: 0x1e3a8a,
+            scoreboardBg: 0x1e293b,
+            scoreboardAccent: '#fb923c',
+            hemiSky: 0xffedd5,
+            hemiGround: 0x2d4a22,
+            hemiInt: 1.2,
+            dirColor: 0xfed7aa,
+            dirInt: 1.5
+          }
+        },
+        {
+          id: 3,
+          name: 'JBL 一軍',
+          shortName: 'JBL一軍',
+          stadiumName: '🏟 都市型ナイタースタジアム',
+          stadiumShort: '都市ナイター',
+          quota: 500,
+          speedRange: [148, 159],
+          breakPower: 0.92,
+          breakStartT: 0.42,
+          pitches: ['4シーム', 'カーブ', 'スライダー', 'フォーク', 'チェンジアップ', 'カットボール', 'シュート'],
+          allowedForms: ['OVERHAND', 'THREE_QUARTER', 'SIDEARM', 'SUBMARINE'],
+          theme: {
+            skyTop: '#050914',
+            skyMid: '#0f172a',
+            skyBot: '#1e3a8a',
+            fogHex: 0x0f172a,
+            fogDensity: 0.0048,
+            grassLight: '#16a34a',
+            grassDark: '#15803d',
+            dirtBase: '#9a6b43',
+            dirtSpeck: '#714c2e',
+            grass2DTop: '#14532d',
+            grass2DBot: '#16a34a',
+            dirt2D: '#8c5d37',
+            fenceHex: 0x0f294a,
+            scoreboardBg: 0x020617,
+            scoreboardAccent: '#38bdf8',
+            hemiSky: 0xe2e8f0,
+            hemiGround: 0x14532d,
+            hemiInt: 1.15,
+            dirColor: 0xffffff,
+            dirInt: 1.65
+          }
+        },
+        {
+          id: 4,
+          name: 'WBL ワールドリーグ',
+          shortName: 'WBL',
+          stadiumName: '🏟 クラシックボールパーク',
+          stadiumShort: 'WBL球場',
+          quota: 500,
+          speedRange: [155, 168],
+          breakPower: 1.05,
+          breakStartT: 0.48,
+          pitches: ['4シーム', 'カーブ', 'スライダー', 'フォーク', 'チェンジアップ', 'カットボール', 'シュート'],
+          allowedForms: ['OVERHAND', 'THREE_QUARTER', 'SIDEARM', 'SUBMARINE'],
+          theme: {
+            skyTop: '#070b14',
+            skyMid: '#1e1b4b',
+            skyBot: '#312e81',
+            fogHex: 0x1e1b4b,
+            fogDensity: 0.0042,
+            grassLight: '#15803d',
+            grassDark: '#14532d',
+            dirtBase: '#b45309',
+            dirtSpeck: '#78350f',
+            grass2DTop: '#14532d',
+            grass2DBot: '#15803d',
+            dirt2D: '#b45309',
+            fenceHex: 0x064e3b,
+            scoreboardBg: 0x090d16,
+            scoreboardAccent: '#f43f5e',
+            hemiSky: 0xf8fafc,
+            hemiGround: 0x166534,
+            hemiInt: 1.25,
+            dirColor: 0xfef3c7,
+            dirInt: 1.7
+          }
+        }
+      ];
+
+      const PITCH_SPECS = {
+        '4シーム': { speedMult: 1.0, breakX: -0.05, breakY: 0.14, spinAxis: [-1, -0.10, 0], rpm: 2350 },
+        'カーブ': { speedMult: 0.80, breakX: 0.30, breakY: -0.68, spinAxis: [0.92, -0.25, -0.3], rpm: 2650 },
+        'スライダー': { speedMult: 0.89, breakX: 0.58, breakY: -0.24, spinAxis: [0.25, -0.45, -0.86], rpm: 2550 },
+        'フォーク': { speedMult: 0.88, breakX: -0.07, breakY: -0.64, spinAxis: [0.96, 0.1, -0.15], rpm: 1150 },
+        'チェンジアップ': { speedMult: 0.85, breakX: -0.40, breakY: -0.34, spinAxis: [-0.65, 0.68, 0.34], rpm: 1750 },
+        'カットボール': { speedMult: 0.95, breakX: 0.38, breakY: -0.08, spinAxis: [-0.45, -0.55, -0.70], rpm: 2450 },
+        'シュート': { speedMult: 0.94, breakX: -0.48, breakY: -0.22, spinAxis: [-0.55, 0.75, 0.36], rpm: 2250 }
+      };
+
+      const SZ = {
+        width: 0.52,
+        height: 0.64,
+        centerY: 0.86,
+        minX: -0.26,
+        maxX: 0.26,
+        minY: 0.54,
+        maxY: 1.18,
+        catchZ: 0.12
+      };
+
+      /**
+       * =========================================================================
+       * 3. GAME STATE & UI REFERENCES
+       * =========================================================================
+       */
+      const state = {
+        phase: 'IDLE',
+        mode: 'MATCH',
+        speedMode: 'STANDARD',
+        practiceStartLevelIdx: 0,
+        practiceSpeedMode: 'STANDARD',
+        practiceHand: 'RANDOM',
+        practiceForm: 'RANDOM',
+        lastPlayedConfig: {
+          mode: 'MATCH',
+          startLevelIdx: 0,
+          speedMode: 'STANDARD',
+          practiceSpeedMode: 'STANDARD',
+          practiceHand: 'RANDOM',
+          practiceForm: 'RANDOM'
+        },
+        pitcherHand: 'R',
+        pitcherForm: 'OVERHAND',
+        levelIdx: 0,
+        pitchesInLevel: 0,
+        stealsInLevel: 0,
+        stagePoints: 0,
+        stageScores: [null, null, null, null],
+        jblTeamName: '',
+        wblTeamName: '',
+        score: 0,
+        teamName: DEFAULT_HS_TEAM,
+        draftRankText: '',
+        wblContractText: '',
+        stats: { excellent: 0, good: 0, bad: 0, caughtStealing: 0 },
+        mittNorm: { x: 0, y: 0 },
+        hasRunner1B: false,
+        isStealing: false,
+        stealProgress: 0,
+        stealResolved: false,
+        stealPointsAwarded: false,
+        nextPitchTimerId: null,
+        lastCatchQuality: null,
+        windupTimer: 0,
+        postTimer: 0,
+        throwTimer: 0,
+        throwDuration: 0.45,
+        throwResultOut: false,
+        pitch: null
+      };
+
+      const ui = {
+        viewport: document.getElementById('viewport-wrapper'),
+        canvas: document.getElementById('game-canvas'),
+        modeBadge: document.getElementById('hud-mode-badge'),
+        realSpeedBadge: document.getElementById('hud-realspeed-badge'),
+        levelBadge: document.getElementById('hud-level-badge'),
+        levelName: document.getElementById('hud-level-name'),
+        teamBadge: document.getElementById('hud-team-badge'),
+        stadiumShort: document.getElementById('hud-stadium-short'),
+        pitcherHand: document.getElementById('hud-pitcher-hand'),
+        pitcherForm: document.getElementById('hud-pitcher-form'),
+        pitchCount: document.getElementById('hud-pitch-count'),
+        quotaContainer: document.getElementById('hud-quota-container'),
+        stagePts: document.getElementById('hud-stage-pts'),
+        quotaBarWrap: document.getElementById('hud-quota-bar-wrap'),
+        quotaBar: document.getElementById('hud-quota-bar'),
+        practiceExitBtn: document.getElementById('btn-practice-exit'),
+        score: document.getElementById('hud-score'),
+        velKmh: document.getElementById('hud-vel-kmh'),
+        velMph: document.getElementById('hud-vel-mph'),
+        pitchType: document.getElementById('hud-pitch-type'),
+        spinRpm: document.getElementById('hud-spin-rpm'),
+        monPosX: document.getElementById('mon-pos-x'),
+        monPosY: document.getElementById('mon-pos-y'),
+        monPopTime: document.getElementById('mon-pop-time'),
+        runnerIndicator: document.getElementById('runner-indicator'),
+        stealBanner: document.getElementById('steal-banner'),
+        stealSubtext: document.getElementById('steal-subtext'),
+        judgmentPopup: document.getElementById('judgment-popup'),
+        judgmentText: document.getElementById('judgment-text'),
+        judgmentSub: document.getElementById('judgment-sub'),
+        levelupBanner: document.getElementById('levelup-banner'),
+        levelupTitle: document.getElementById('levelup-title'),
+        levelupDesc: document.getElementById('levelup-desc'),
+        startOverlay: document.getElementById('start-overlay'),
+        selectionOverlay: document.getElementById('selection-overlay'),
+        selBadge: document.getElementById('sel-badge'),
+        selTitle: document.getElementById('sel-title'),
+        selSubtitle: document.getElementById('sel-subtitle'),
+        selCardsGrid: document.getElementById('sel-cards-grid'),
+        practiceOverlay: document.getElementById('practice-overlay'),
+        gameoverOverlay: document.getElementById('gameover-overlay'),
+        profClearTag: document.getElementById('prof-clear-tag'),
+        profLifeCount: document.getElementById('prof-life-count'),
+        resultTitle: document.getElementById('result-title'),
+        profTeamName: document.getElementById('prof-team-name'),
+        statScore: document.getElementById('stat-score'),
+        profRankNum: document.getElementById('prof-rank-num'),
+        radarCanvas: document.getElementById('profile-radar-canvas'),
+        chronHsDesc: document.getElementById('chron-hs-desc'),
+        chronHsRole: document.getElementById('chron-hs-role'),
+        chronFarmDesc: document.getElementById('chron-farm-desc'),
+        chronFarmRole: document.getElementById('chron-farm-role'),
+        chronNpbDesc: document.getElementById('chron-npb-desc'),
+        chronNpbRole: document.getElementById('chron-npb-role'),
+        chronMlbDesc: document.getElementById('chron-mlb-desc'),
+        chronMlbRole: document.getElementById('chron-mlb-role'),
+        statEx: document.getElementById('stat-ex'),
+        statGd: document.getElementById('stat-gd'),
+        statCs: document.getElementById('stat-cs'),
+        controlPad: document.getElementById('control-pad'),
+        padCursor: document.getElementById('pad-cursor'),
+        flickHintBadge: document.getElementById('flick-hint-badge')
+      };
+
+      function getFlightTimeMultiplier() {
+        return state.speedMode === 'REAL'
+          ? REAL_SPEED_FLIGHT_TIME_MULTIPLIER
+          : STANDARD_FLIGHT_TIME_MULTIPLIER;
+      }
+
+      function getStageQuota(levelIdx) {
+        const idx = Math.max(0, Math.min(LEVELS.length - 1, Number(levelIdx) || 0));
+        if (state.speedMode === 'REAL') {
+          return REAL_SPEED_QUOTA_ALL_LEVELS;
+        }
+        return LEVELS[idx].quota;
+      }
+
+      function clearPendingNextPitchTimer() {
+        if (state.nextPitchTimerId !== null) {
+          clearTimeout(state.nextPitchTimerId);
+          state.nextPitchTimerId = null;
+        }
+      }
+
+      /**
+       * =========================================================================
+       * 4. PROCEDURAL HIGH-RES TEXTURES & HYPER-REALISTIC 3D STADIUM BUILDER
+       * =========================================================================
+       */
+      let useThree = false;
+      let scene, camera, renderer;
+      let hemiLight, mainLight, rimLight;
+      let grassMat, dirtMat, fenceMat, scoreboardMat, scoreboardScreenMat;
+      let stadiumDecorGroup = null;
+      let baseballMesh, ballShadowMesh, trailLine, catchMarkerMesh;
+      let mittGroup, strikeZoneFrame;
+      let pitcherRig, batterRig, runner1BMesh;
+      let fielders = [];
+      let throwBallMesh;
+      let catchMarkerTimer = 0;
+
+      let ctx2d = null;
+      const fbBall = { x: -0.24, y: 1.82, z: -MOUND_DISTANCE_M, visible: false, rotX: 0, rotY: 0, rotZ: 0 };
+      const fbTrail = [];
+      const fbThrowBall = { x: 0, y: 0.9, z: 0.2, visible: false };
+      let fbRunnerPos = { x: 19.3, z: -19.3, visible: false };
+      let fbPitcherAnim = { legLift: 0, phaseP: 0, torsoTilt: 0 };
+      let fbBatterSwing = 0;
+      let fbCatchMarker = { x: 0, y: SZ.centerY, z: SZ.catchZ, visible: false };
+
+      function normalizeVec3(arr) {
+        const len = Math.hypot(arr[0], arr[1], arr[2]) || 1;
+        return [arr[0] / len, arr[1] / len, arr[2] / len];
+      }
+
+      function createSkyTexture(topHex, midHex, botHex, addStars = false) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0, topHex);
+        grad.addColorStop(0.52, midHex);
+        grad.addColorStop(1, botHex);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 512);
+
+        if (addStars) {
+          for (let i = 0; i < 160; i++) {
+            const sx = Math.random() * 256;
+            const sy = Math.random() * 230;
+            const alpha = 0.25 + Math.random() * 0.75;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.fillRect(sx, sy, 1.5, 1.5);
+          }
+        }
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      function createStripedTurfTexture(lightHex, darkHex) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const stripes = 8;
+        const stripeH = 512 / stripes;
+        for (let i = 0; i < stripes; i++) {
+          ctx.fillStyle = i % 2 === 0 ? lightHex : darkHex;
+          ctx.fillRect(0, i * stripeH, 512, stripeH);
+        }
+        for (let i = 0; i < 6500; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.06)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(16, 16);
+        tex.anisotropy = 8;
+        return tex;
+      }
+
+      function createDirtTexture(baseHex, speckHex) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 9000; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          ctx.fillStyle = Math.random() > 0.45 ? speckHex : 'rgba(255,255,255,0.06)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(8, 8);
+        return tex;
+      }
+
+      function createScoreboardCanvasTexture(levelIdx) {
+        const lvl = LEVELS[levelIdx] || LEVELS[0];
+        const quotaPts = getStageQuota(levelIdx);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 384;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = levelIdx === 0 ? '#064e3b' : '#020617';
+        ctx.fillRect(0, 0, 1024, 384);
+
+        ctx.strokeStyle = lvl.theme.scoreboardAccent;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(10, 10, 1004, 364);
+
+        ctx.fillStyle = lvl.theme.scoreboardAccent;
+        ctx.font = '900 44px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`THE CATCHER STADIUM // ${lvl.name}`, 512, 74);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(60, 105, 904, 150);
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(60, 105, 904, 150);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 30px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('TEAM      1  2  3  4  5  6  7  8  9   R   H   E', 90, 152);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText('VISITORS  0  0  1  0  0  0  0  0  0   1   4   0', 90, 198);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('HOME      0  1  0  2  0  0  0  1  X   4   8   0', 90, 240);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText('B ●●●   S ●●   O ●', 90, 326);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = lvl.theme.scoreboardAccent;
+        ctx.fillText(`STAGE QUOTA: ${quotaPts} PTS`, 930, 326);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      function createOutfieldWallTexture(levelIdx) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        if (levelIdx === 0) {
+          ctx.fillStyle = '#14532d';
+          ctx.fillRect(0, 0, 1024, 128);
+          for (let i = 0; i < 1800; i++) {
+            ctx.fillStyle = i % 3 === 0 ? '#16a34a' : (i % 3 === 1 ? '#15803d' : '#052e16');
+            ctx.beginPath();
+            ctx.arc(Math.random() * 1024, Math.random() * 128, 4 + Math.random() * 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(0, 0, 1024, 10);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 32px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('120M', 512, 74);
+        } else {
+          ctx.fillStyle = levelIdx === 1 ? '#1e3a8a' : (levelIdx === 2 ? '#0f294a' : '#064e3b');
+          ctx.fillRect(0, 0, 1024, 128);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(0, 0, 1024, 10);
+
+          const ads = ['THE CATCHER', 'PRO BATTERY', 'BASEBALL TV', 'DIAMOND GEAR'];
+          for (let i = 0; i < 4; i++) {
+            const x = i * 256 + 14;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.fillRect(x, 24, 228, 84);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, 24, 228, 84);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(ads[i], x + 114, 75);
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        return tex;
+      }
+
+      function createBaseballTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 1024, 512);
+
+        for (let i = 0; i < 4000; i++) {
+          const x = Math.random() * 1024;
+          const y = Math.random() * 512;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(180, 170, 155, 0.16)' : 'rgba(255, 255, 255, 0.3)';
+          ctx.fillRect(x, y, 3, 3);
+        }
+
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.14)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 256);
+        ctx.lineTo(1024, 256);
+        ctx.stroke();
+
+        const drawSeamCurve = (phaseShift, amplitude) => {
+          ctx.lineWidth = 22;
+          ctx.strokeStyle = 'rgba(69, 10, 10, 0.65)';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const steps = 220;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const lon = u * Math.PI * 2;
+            const lat = Math.sin(lon * 2 + phaseShift) * amplitude;
+            const x = u * 1024;
+            const y = (0.5 - lat / Math.PI) * 512;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.lineWidth = 15;
+          ctx.strokeStyle = '#ef4444';
+          ctx.stroke();
+
+          ctx.lineWidth = 6.5;
+          ctx.strokeStyle = '#991b1b';
+          for (let i = 0; i < steps; i += 3) {
+            const u = i / steps;
+            const lon = u * Math.PI * 2;
+            const lat = Math.sin(lon * 2 + phaseShift) * amplitude;
+            const dLat = Math.cos(lon * 2 + phaseShift) * amplitude * 2;
+            const x = u * 1024;
+            const y = (0.5 - lat / Math.PI) * 512;
+            const angle = Math.atan2(-dLat, 1);
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(-12, -18);
+            ctx.lineTo(7, 0);
+            ctx.lineTo(-12, 18);
+            ctx.stroke();
+            ctx.restore();
+          }
+        };
+
+        drawSeamCurve(0, 0.78);
+        drawSeamCurve(Math.PI, -0.78);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = 8;
+        return texture;
+      }
+
+      function applyStadiumTheme(levelIdx) {
+        const lvl = LEVELS[levelIdx] || LEVELS[0];
+        const t = lvl.theme;
+        if (!useThree || !scene) return;
+
+        const isNight = levelIdx >= 2;
+        scene.background = createSkyTexture(t.skyTop, t.skyMid, t.skyBot, isNight);
+        scene.fog = new THREE.FogExp2(t.fogHex, t.fogDensity);
+
+        if (hemiLight) {
+          hemiLight.color.setHex(t.hemiSky);
+          hemiLight.groundColor.setHex(t.hemiGround);
+          hemiLight.intensity = t.hemiInt;
+        }
+        if (mainLight) {
+          mainLight.color.setHex(t.dirColor);
+          mainLight.intensity = t.dirInt;
+        }
+        if (grassMat) {
+          grassMat.map = createStripedTurfTexture(t.grassLight, t.grassDark);
+          grassMat.needsUpdate = true;
+        }
+        if (dirtMat) {
+          dirtMat.map = createDirtTexture(t.dirtBase, t.dirtSpeck);
+          dirtMat.needsUpdate = true;
+        }
+        if (fenceMat) {
+          fenceMat.map = createOutfieldWallTexture(levelIdx);
+          fenceMat.color.setHex(0xffffff);
+          fenceMat.needsUpdate = true;
+        }
+        if (scoreboardMat) {
+          scoreboardMat.color.setHex(t.scoreboardBg);
+        }
+        if (scoreboardScreenMat) {
+          scoreboardScreenMat.map = createScoreboardCanvasTexture(levelIdx);
+          scoreboardScreenMat.needsUpdate = true;
+        }
+
+        if (stadiumDecorGroup) {
+          scene.remove(stadiumDecorGroup);
+        }
+        stadiumDecorGroup = new THREE.Group();
+
+        const dugoutMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+        const dugoutRoofMat = new THREE.MeshStandardMaterial({ color: t.fenceHex, roughness: 0.65 });
+        [[-15.5, -9.5, Math.PI * 0.25], [15.5, -9.5, -Math.PI * 0.25]].forEach(([dx, dz, rot]) => {
+          const dug = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.BoxGeometry(11, 2.2, 2.8), dugoutMat);
+          body.position.y = 1.1;
+          dug.add(body);
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.35, 3.4), dugoutRoofMat);
+          roof.position.y = 2.3;
+          dug.add(roof);
+          dug.position.set(dx, 0, dz);
+          dug.rotation.y = rot;
+          stadiumDecorGroup.add(dug);
+        });
+
+        const poleMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+        [[-60.5, -70.5], [60.5, -70.5]].forEach(([px, pz]) => {
+          const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 16, 10), poleMat);
+          fp.position.set(px, 8, pz);
+          stadiumDecorGroup.add(fp);
+        });
+
+        if (levelIdx >= 1) {
+          const haloMat = new THREE.MeshBasicMaterial({
+            color: levelIdx === 1 ? 0xfed7aa : 0xfef9c3,
+            transparent: true,
+            opacity: levelIdx === 1 ? 0.22 : 0.34
+          });
+          [[-46, 23, -76], [46, 23, -76], [-68, 21, -36], [68, 21, -36]].forEach(([tx, ty, tz]) => {
+            const halo = new THREE.Mesh(new THREE.SphereGeometry(5.5, 16, 16), haloMat);
+            halo.position.set(tx, ty, tz);
+            stadiumDecorGroup.add(halo);
+          });
+        }
+
+        if (levelIdx === 0) {
+          const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+          [[-36, 36, -92], [30, 41, -96], [0, 45, -108], [-62, 33, -78], [60, 35, -82]].forEach(([cx, cy, cz]) => {
+            const cloud = new THREE.Mesh(new THREE.SphereGeometry(7.5, 14, 12), cloudMat);
+            cloud.scale.set(2.5, 0.68, 1);
+            cloud.position.set(cx, cy, cz);
+            stadiumDecorGroup.add(cloud);
+          });
+
+          const standMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+          [[-46, 4.2, -56, Math.PI * 0.25], [46, 4.2, -56, -Math.PI * 0.25]].forEach(([sx, sy, sz, rot]) => {
+            const stand = new THREE.Mesh(new THREE.BoxGeometry(52, 8.4, 18), standMat);
+            stand.position.set(sx, sy, sz);
+            stand.rotation.y = rot;
+            stadiumDecorGroup.add(stand);
+          });
+        } else if (levelIdx === 1) {
+          const hillMat = new THREE.MeshStandardMaterial({ color: 0x1e3f20, roughness: 0.95 });
+          [[-48, 10, -112, 42], [38, 13, -116, 48], [0, 8, -122, 56]].forEach(([hx, hy, hz, hr]) => {
+            const hill = new THREE.Mesh(new THREE.ConeGeometry(hr, hy * 2.5, 18), hillMat);
+            hill.position.set(hx, hy * 0.8, hz);
+            stadiumDecorGroup.add(hill);
+          });
+
+          const treeMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+          for (let tx = -58; tx <= 58; tx += 10) {
+            const tree = new THREE.Mesh(new THREE.ConeGeometry(3.4, 10, 10), treeMat);
+            tree.position.set(tx, 5, -96 - Math.abs(tx) * 0.14);
+            stadiumDecorGroup.add(tree);
+          }
+        } else if (levelIdx === 2) {
+          const tierMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+          const upperDeck = new THREE.CylinderGeometry(95, 88, 14, 48, 1, true, Math.PI * 0.68, Math.PI * 0.64);
+          upperDeck.scale(-1, 1, 1);
+          const deckMesh = new THREE.Mesh(upperDeck, tierMat);
+          deckMesh.position.set(0, 10.5, -10);
+          stadiumDecorGroup.add(deckMesh);
+
+          const roofRing = new THREE.CylinderGeometry(98, 92, 2.2, 48, 1, true, Math.PI * 0.68, Math.PI * 0.64);
+          roofRing.scale(-1, 1, 1);
+          const roofMesh = new THREE.Mesh(roofRing, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+          roofMesh.position.set(0, 18.2, -10);
+          stadiumDecorGroup.add(roofMesh);
+
+          const ribbonGeo = new THREE.CylinderGeometry(87.5, 87.5, 1.1, 48, 1, true, Math.PI * 0.70, Math.PI * 0.60);
+          ribbonGeo.scale(-1, 1, 1);
+          const ribbonMesh = new THREE.Mesh(ribbonGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          ribbonMesh.position.set(0, 4.6, -10);
+          stadiumDecorGroup.add(ribbonMesh);
+
+          const dotGeo = new THREE.BoxGeometry(0.48, 0.48, 0.48);
+          const dotColors = [0xfef08a, 0x38bdf8, 0xf43f5e, 0xffffff, 0x4ade80];
+          for (let i = 0; i < 180; i++) {
+            const ang = (Math.random() - 0.5) * 1.45;
+            const rad = 88.5 + Math.random() * 4.5;
+            const px = Math.sin(ang) * rad;
+            const pz = -10 - Math.cos(ang) * rad;
+            const py = 5.5 + Math.random() * 10;
+            const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: dotColors[i % dotColors.length] }));
+            dot.position.set(px, py, pz);
+            stadiumDecorGroup.add(dot);
+          }
+        } else {
+          const monsterWall = new THREE.Mesh(
+            new THREE.BoxGeometry(48, 11.4, 1.6),
+            new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.65 })
+          );
+          monsterWall.position.set(-42, 5.7, -78);
+          monsterWall.rotation.y = Math.PI * 0.22;
+          stadiumDecorGroup.add(monsterWall);
+
+          const monsterLadder = new THREE.Mesh(
+            new THREE.BoxGeometry(0.6, 11.4, 1.8),
+            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+          );
+          monsterLadder.position.set(-28, 5.7, -83);
+          monsterLadder.rotation.y = Math.PI * 0.22;
+          stadiumDecorGroup.add(monsterLadder);
+
+          const mlbDeck = new THREE.CylinderGeometry(96, 88, 15, 48, 1, true, Math.PI * 0.68, Math.PI * 0.64);
+          mlbDeck.scale(-1, 1, 1);
+          const mlbDeckMesh = new THREE.Mesh(mlbDeck, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 }));
+          mlbDeckMesh.position.set(0, 11, -10);
+          stadiumDecorGroup.add(mlbDeckMesh);
+
+          const flagColors = [0xef4444, 0x3b82f6, 0xfacc15, 0xffffff];
+          for (let i = -6; i <= 6; i++) {
+            const ang = i * 0.10;
+            const fx = Math.sin(ang) * 93;
+            const fz = -10 - Math.cos(ang) * 93;
+            const flag = new THREE.Mesh(
+              new THREE.ConeGeometry(0.95, 3.0, 4),
+              new THREE.MeshBasicMaterial({ color: flagColors[Math.abs(i) % flagColors.length] })
+            );
+            flag.rotation.z = -Math.PI / 2;
+            flag.position.set(fx, 19.4, fz);
+            stadiumDecorGroup.add(flag);
+          }
+        }
+
+        scene.add(stadiumDecorGroup);
+      }
+
+      function createArticulatedHumanoid(jerseyColor, pantsColor, hatColor, accentColor = 0x1e293b, hasGlove = true) {
+        const root = new THREE.Group();
+
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
+        const jerseyMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.65 });
+        const undershirtMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.75 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.72 });
+        const hatMat = new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.58 });
+        const gloveMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.52 });
+        const cleatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
+        const beltMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+
+        const pelvis = new THREE.Group();
+        pelvis.position.set(0, 0.92, 0);
+        root.add(pelvis);
+
+        const pelvisMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.155, 0.18, 16), pantsMat);
+        pelvisMesh.scale.set(1.18, 1, 0.78);
+        pelvis.add(pelvisMesh);
+
+        const beltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.045, 16), beltMat);
+        beltMesh.scale.set(1.18, 1, 0.78);
+        beltMesh.position.y = 0.075;
+        pelvis.add(beltMesh);
+
+        const chest = new THREE.Group();
+        chest.position.set(0, 0.09, 0);
+        pelvis.add(chest);
+
+        const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.165, 0.48, 18), jerseyMat);
+        torsoMesh.scale.set(1.18, 1, 0.72);
+        torsoMesh.position.y = 0.24;
+        chest.add(torsoMesh);
+
+        const shoulderYoke = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.44, 14), jerseyMat);
+        shoulderYoke.rotation.z = Math.PI / 2;
+        shoulderYoke.position.y = 0.45;
+        chest.add(shoulderYoke);
+
+        const neck = new THREE.Group();
+        neck.position.set(0, 0.49, 0);
+        chest.add(neck);
+
+        const neckCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.10, 12), skinMat);
+        neckCyl.position.y = 0.04;
+        neck.add(neckCyl);
+
+        const head = new THREE.Group();
+        head.position.set(0, 0.17, 0.01);
+        neck.add(head);
+
+        const skull = new THREE.Mesh(new THREE.SphereGeometry(0.128, 18, 18), skinMat);
+        skull.scale.set(0.94, 1.06, 1.0);
+        head.add(skull);
+
+        const capCrown = new THREE.Mesh(
+          new THREE.SphereGeometry(0.134, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56),
+          hatMat
+        );
+        capCrown.position.y = 0.015;
+        head.add(capCrown);
+
+        const capBrim = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.135, 0.016, 16, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
+          hatMat
+        );
+        capBrim.position.set(0, 0.028, 0.09);
+        capBrim.rotation.x = 0.12;
+        head.add(capBrim);
+
+        function buildArm(sideSign) {
+          const shoulder = new THREE.Group();
+          shoulder.position.set(sideSign * 0.24, 0.44, 0);
+          chest.add(shoulder);
+
+          const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 14), jerseyMat);
+          shoulder.add(deltoid);
+
+          const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.27, 12), jerseyMat);
+          upperArm.position.y = -0.135;
+          shoulder.add(upperArm);
+
+          const elbow = new THREE.Group();
+          elbow.position.set(0, -0.27, 0);
+          shoulder.add(elbow);
+
+          const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), undershirtMat);
+          elbow.add(elbowJoint);
+
+          const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.038, 0.25, 12), undershirtMat);
+          forearm.position.y = -0.125;
+          elbow.add(forearm);
+
+          const wrist = new THREE.Group();
+          wrist.position.set(0, -0.25, 0);
+          elbow.add(wrist);
+
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), skinMat);
+          hand.position.y = -0.035;
+          wrist.add(hand);
+
+          let glove = null;
+          if (hasGlove) {
+            glove = new THREE.Group();
+            glove.position.set(0, -0.06, 0.02);
+            const pocket = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 14), gloveMat);
+            pocket.scale.set(0.85, 1.15, 0.65);
+            glove.add(pocket);
+            const web = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 8, 16), gloveMat);
+            web.position.set(0, -0.02, 0.04);
+            glove.add(web);
+            wrist.add(glove);
+          }
+
+          return { shoulder, elbow, wrist, hand, glove };
+        }
+
+        const rightArmPivot = buildArm(-1);
+        const leftArmPivot = buildArm(1);
+        if (rightArmPivot.glove) rightArmPivot.glove.visible = false;
+        if (leftArmPivot.glove) leftArmPivot.glove.visible = true;
+
+        function buildLeg(sideSign) {
+          const hip = new THREE.Group();
+          hip.position.set(sideSign * 0.115, -0.06, 0);
+          pelvis.add(hip);
+
+          const hipJoint = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 12), pantsMat);
+          hip.add(hipJoint);
+
+          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.068, 0.40, 14), pantsMat);
+          thigh.position.y = -0.20;
+          hip.add(thigh);
+
+          const knee = new THREE.Group();
+          knee.position.set(0, -0.40, 0);
+          hip.add(knee);
+
+          const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.066, 12, 12), pantsMat);
+          knee.add(kneeCap);
+
+          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.048, 0.38, 14), pantsMat);
+          shin.position.y = -0.19;
+          knee.add(shin);
+
+          const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.046, 0.10, 12), undershirtMat);
+          sock.position.y = -0.34;
+          knee.add(sock);
+
+          const ankle = new THREE.Group();
+          ankle.position.set(0, -0.38, 0);
+          knee.add(ankle);
+
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.065, 0.23), cleatMat);
+          shoe.position.set(0, -0.032, 0.045);
+          ankle.add(shoe);
+
+          return { hip, knee, ankle };
+        }
+
+        const rightLegPivot = buildLeg(-1);
+        const leftLegPivot = buildLeg(1);
+
+        const rightHandBall = new THREE.Mesh(
+          new THREE.SphereGeometry(0.042, 12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+        );
+        rightHandBall.position.set(0, -0.05, 0.02);
+        rightArmPivot.wrist.add(rightHandBall);
+
+        const leftHandBall = rightHandBall.clone();
+        leftHandBall.visible = false;
+        leftArmPivot.wrist.add(leftHandBall);
+
+        return {
+          root,
+          pelvis,
+          chest,
+          neck,
+          head,
+          rightArm: rightArmPivot,
+          leftArm: leftArmPivot,
+          rightLeg: rightLegPivot,
+          leftLeg: leftLegPivot,
+          rightHandBall,
+          leftHandBall
+        };
+      }
+
+      function resetPitcherPose() {
+        if (useThree && pitcherRig) {
+          pitcherRig.pelvis.position.set(0, 0.92, 0);
+          pitcherRig.pelvis.rotation.set(0, 0, 0);
+          pitcherRig.chest.rotation.set(0, 0, 0);
+          pitcherRig.neck.rotation.set(0, 0, 0);
+
+          pitcherRig.rightArm.shoulder.rotation.set(-0.35, 0, -0.15);
+          pitcherRig.rightArm.elbow.rotation.set(-0.85, 0, 0);
+          pitcherRig.rightArm.wrist.rotation.set(0, 0, 0);
+
+          pitcherRig.leftArm.shoulder.rotation.set(-0.35, 0, 0.15);
+          pitcherRig.leftArm.elbow.rotation.set(-0.85, 0, 0);
+          pitcherRig.leftArm.wrist.rotation.set(0, 0, 0);
+
+          pitcherRig.rightLeg.hip.rotation.set(0, 0, 0);
+          pitcherRig.rightLeg.knee.rotation.set(0, 0, 0);
+          pitcherRig.rightLeg.ankle.rotation.set(0, 0, 0);
+
+          pitcherRig.leftLeg.hip.rotation.set(0, 0, 0);
+          pitcherRig.leftLeg.knee.rotation.set(0, 0, 0);
+          pitcherRig.leftLeg.ankle.rotation.set(0, 0, 0);
+
+          const isLeft = state.pitcherHand === 'L';
+          if (pitcherRig.rightHandBall) pitcherRig.rightHandBall.visible = !isLeft;
+          if (pitcherRig.leftHandBall) pitcherRig.leftHandBall.visible = isLeft;
+        }
+        fbPitcherAnim.legLift = 0;
+        fbPitcherAnim.phaseP = 0;
+        fbPitcherAnim.torsoTilt = 0;
+      }
+
+      function syncPitcherHandednessVisuals() {
+        if (useThree && pitcherRig) {
+          const isLeft = state.pitcherHand === 'L';
+          if (pitcherRig.rightArm.glove) pitcherRig.rightArm.glove.visible = isLeft;
+          if (pitcherRig.leftArm.glove) pitcherRig.leftArm.glove.visible = !isLeft;
+        }
+        resetPitcherPose();
+      }
+
+      function applyPitcherAnimation(p) {
+        const form = DELIVERY_FORMS[state.pitcherForm] || DELIVERY_FORMS.OVERHAND;
+        const isLeft = state.pitcherHand === 'L';
+        const handSign = isLeft ? -1 : 1;
+
+        fbPitcherAnim.legLift = p < 0.42 ? p / 0.42 : Math.max(0, 1 - (p - 0.42) / 0.35);
+        fbPitcherAnim.phaseP = p;
+        fbPitcherAnim.torsoTilt = form.spineTiltRad * handSign;
+
+        if (!useThree || !pitcherRig) return;
+
+        const throwArm = isLeft ? pitcherRig.leftArm : pitcherRig.rightArm;
+        const gloveArm = isLeft ? pitcherRig.rightArm : pitcherRig.leftArm;
+        const strideLeg = isLeft ? pitcherRig.rightLeg : pitcherRig.leftLeg;
+        const pivotLeg = isLeft ? pitcherRig.leftLeg : pitcherRig.rightLeg;
+
+        const slotAbduction = -handSign * form.armSlotRad;
+        const torsoLateral = -handSign * form.spineTiltRad;
+
+        const updateHeadLook = () => {
+          pitcherRig.neck.rotation.y = -(pitcherRig.pelvis.rotation.y + pitcherRig.chest.rotation.y) * 0.88;
+          pitcherRig.neck.rotation.x = -(pitcherRig.pelvis.rotation.x + pitcherRig.chest.rotation.x) * 0.72;
+          pitcherRig.neck.rotation.z = -(pitcherRig.pelvis.rotation.z + pitcherRig.chest.rotation.z) * 0.78;
+        };
+
+        if (p < 0.42) {
+          const k = p / 0.42;
+          const ease = k * k * (3 - 2 * k);
+
+          pitcherRig.pelvis.position.set(0, 0.92 - 0.02 * ease, 0);
+          pitcherRig.pelvis.rotation.set(0, -handSign * 0.48 * ease, 0);
+          pitcherRig.chest.rotation.set(-0.06 * ease, -handSign * 0.25 * ease, -torsoLateral * 0.25 * ease);
+
+          strideLeg.hip.rotation.set(-form.legKickHeight * ease, 0, handSign * 0.14 * ease);
+          strideLeg.knee.rotation.set(1.78 * ease, 0, 0);
+          strideLeg.ankle.rotation.set(0.35 * ease, 0, 0);
+
+          pivotLeg.hip.rotation.set(0, 0, 0);
+          pivotLeg.knee.rotation.set(0.14 * ease, 0, 0);
+
+          throwArm.shoulder.rotation.set(-0.85 * ease - 0.35 * (1 - ease), 0, -handSign * 0.22 * ease);
+          throwArm.elbow.rotation.set(-1.65 * ease - 0.85 * (1 - ease), 0, 0);
+          throwArm.wrist.rotation.set(0, 0, 0);
+
+          gloveArm.shoulder.rotation.set(-0.85 * ease - 0.35 * (1 - ease), 0, handSign * 0.22 * ease);
+          gloveArm.elbow.rotation.set(-1.65 * ease - 0.85 * (1 - ease), 0, 0);
+        } else if (p < 0.72) {
+          const k = (p - 0.42) / 0.30;
+          const ease = k * k * (3 - 2 * k);
+
+          pitcherRig.pelvis.position.set(0, 0.90 - form.hipDropY * ease, 0.50 * ease);
+          pitcherRig.pelvis.rotation.set(0, -handSign * 0.48 * (1 - ease) + handSign * 0.28 * ease, 0);
+          pitcherRig.chest.rotation.set(
+            -0.06 + 0.14 * ease,
+            -handSign * (0.25 + 0.42 * ease),
+            torsoLateral * 0.55 * ease
+          );
+
+          strideLeg.hip.rotation.set(
+            -form.legKickHeight * (1 - ease) - 0.62 * ease,
+            0,
+            handSign * 0.14 * (1 - ease)
+          );
+          strideLeg.knee.rotation.set(1.78 * (1 - ease) + 0.52 * ease, 0, 0);
+          strideLeg.ankle.rotation.set(0.35 * (1 - ease), 0, 0);
+
+          pivotLeg.hip.rotation.set(0.48 * ease, 0, 0);
+          pivotLeg.knee.rotation.set(0.14 + 0.22 * ease, 0, 0);
+
+          const cockedShoulderX = form.key === 'SUBMARINE' ? -2.15 : (form.key === 'SIDEARM' ? -2.65 : -3.48);
+          throwArm.shoulder.rotation.set(
+            -0.85 + (cockedShoulderX - (-0.85)) * ease,
+            -handSign * 0.28 * ease,
+            slotAbduction * ease
+          );
+          throwArm.elbow.rotation.set(-1.65 + 0.20 * ease, 0, 0);
+          throwArm.wrist.rotation.set(-0.42 * ease, 0, 0);
+
+          gloveArm.shoulder.rotation.set(-1.32 * ease - 0.85 * (1 - ease), handSign * 0.22 * ease, handSign * 0.36 * ease);
+          gloveArm.elbow.rotation.set(-0.62, 0, 0);
+        } else {
+          const k = (p - 0.72) / 0.28;
+          const whip = k * k;
+
+          pitcherRig.pelvis.position.set(0, (0.90 - form.hipDropY) - 0.03 * whip, 0.50 + 0.08 * whip);
+          pitcherRig.pelvis.rotation.set(0, handSign * (0.28 + 0.24 * whip), 0);
+
+          pitcherRig.chest.rotation.set(
+            0.08 + (form.trunkFlexRad - 0.08) * whip,
+            -handSign * 0.67 * (1 - whip) + handSign * 0.42 * whip,
+            torsoLateral * (0.55 + 0.45 * whip)
+          );
+
+          strideLeg.hip.rotation.set(-0.62 - 0.06 * whip, 0, 0);
+          strideLeg.knee.rotation.set(0.52 - 0.14 * whip, 0, 0);
+          pivotLeg.hip.rotation.set(0.48 + 0.16 * whip, 0, 0);
+          pivotLeg.knee.rotation.set(0.36 - 0.10 * whip, 0, 0);
+
+          const startShoulderX = form.key === 'SUBMARINE' ? -2.15 : (form.key === 'SIDEARM' ? -2.65 : -3.48);
+          const releaseShoulderX = form.key === 'SUBMARINE' ? -1.10 : (form.key === 'SIDEARM' ? -1.48 : -1.76);
+          throwArm.shoulder.rotation.set(
+            startShoulderX + (releaseShoulderX - startShoulderX) * whip,
+            -handSign * 0.28 * (1 - whip) + handSign * 0.24 * whip,
+            slotAbduction * (1 - 0.18 * whip)
+          );
+
+          throwArm.elbow.rotation.set(-1.45 * (1 - whip) - 0.12 * whip, 0, 0);
+          throwArm.wrist.rotation.set(-0.42 * (1 - whip) + 0.34 * whip, 0, 0);
+
+          gloveArm.shoulder.rotation.set(-1.32 + 0.96 * whip, -handSign * 0.32 * whip, handSign * 0.18 * whip);
+          gloveArm.elbow.rotation.set(-0.62 - 0.82 * whip, 0, 0);
+        }
+
+        updateHeadLook();
+      }
+
+      function initScene() {
+        const w = ui.viewport.clientWidth || window.innerWidth;
+        const h = ui.viewport.clientHeight || Math.floor(window.innerHeight * 0.66);
+
+        if (typeof window.THREE !== 'undefined') {
+          try {
+            useThree = true;
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 250);
+            camera.position.set(0, 1.08, 1.58);
+            camera.lookAt(0, 0.90, -18.44);
+
+            renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e3a1e, 1.25);
+            scene.add(hemiLight);
+
+            mainLight = new THREE.DirectionalLight(0xffffff, 1.55);
+            mainLight.position.set(10, 26, 18);
+            scene.add(mainLight);
+
+            rimLight = new THREE.DirectionalLight(0x93c5fd, 0.7);
+            rimLight.position.set(-12, 14, -22);
+            scene.add(rimLight);
+
+            grassMat = new THREE.MeshStandardMaterial({
+              map: createStripedTurfTexture('#288a28', '#1f701f'),
+              roughness: 0.86
+            });
+            const grass = new THREE.Mesh(new THREE.PlaneGeometry(185, 185), grassMat);
+            grass.rotation.x = -Math.PI / 2;
+            scene.add(grass);
+
+            dirtMat = new THREE.MeshStandardMaterial({
+              map: createDirtTexture('#332e2b', '#1c1917'),
+              roughness: 0.92
+            });
+            const diamond = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), dirtMat);
+            diamond.rotation.x = -Math.PI / 2;
+            diamond.rotation.z = Math.PI / 4;
+            diamond.position.set(0, 0.006, -19.3);
+            scene.add(diamond);
+
+            const innerGrass = new THREE.Mesh(new THREE.PlaneGeometry(21, 21), grassMat);
+            innerGrass.rotation.x = -Math.PI / 2;
+            innerGrass.rotation.z = Math.PI / 4;
+            innerGrass.position.set(0, 0.009, -19.3);
+            scene.add(innerGrass);
+
+            const pathMat = dirtMat;
+            const path1 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 27.3), pathMat);
+            path1.rotation.x = -Math.PI / 2;
+            path1.rotation.z = -Math.PI / 4;
+            path1.position.set(9.65, 0.011, -9.65);
+            scene.add(path1);
+
+            const path3 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 27.3), pathMat);
+            path3.rotation.x = -Math.PI / 2;
+            path3.rotation.z = Math.PI / 4;
+            path3.position.set(-9.65, 0.011, -9.65);
+            scene.add(path3);
+
+            const homeDirt = new THREE.Mesh(new THREE.CircleGeometry(3.5, 32), dirtMat);
+            homeDirt.rotation.x = -Math.PI / 2;
+            homeDirt.position.set(0, 0.012, 0.3);
+            scene.add(homeDirt);
+
+            const warnTrackGeo = new THREE.RingGeometry(81.5, 86.2, 64, 1, Math.PI * 0.20, Math.PI * 0.60);
+            const warnTrack = new THREE.Mesh(warnTrackGeo, dirtMat);
+            warnTrack.rotation.x = -Math.PI / 2;
+            warnTrack.position.set(0, 0.004, -10);
+            scene.add(warnTrack);
+
+            const mound = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.75, 0.25, 32), dirtMat);
+            mound.position.set(0, 0.125, -MOUND_DISTANCE_M);
+            scene.add(mound);
+
+            const rubber = new THREE.Mesh(
+              new THREE.BoxGeometry(0.61, 0.03, 0.15),
+              new THREE.MeshStandardMaterial({ color: 0xffffff })
+            );
+            rubber.position.set(0, 0.252, -MOUND_DISTANCE_M);
+            scene.add(rubber);
+
+            const plateShape = new THREE.Shape();
+            plateShape.moveTo(-0.215, 0.15);
+            plateShape.lineTo(0.215, 0.15);
+            plateShape.lineTo(0.215, -0.05);
+            plateShape.lineTo(0, -0.22);
+            plateShape.lineTo(-0.215, -0.05);
+            plateShape.closePath();
+            const plateMesh = new THREE.Mesh(
+              new THREE.ShapeGeometry(plateShape),
+              new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+            );
+            plateMesh.rotation.x = -Math.PI / 2;
+            plateMesh.position.set(0, 0.015, 0.05);
+            scene.add(plateMesh);
+
+            const baseGeo = new THREE.BoxGeometry(0.42, 0.065, 0.42);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            [[19.3, -19.3], [0, -38.6], [-19.3, -19.3]].forEach(([bx, bz]) => {
+              const b = new THREE.Mesh(baseGeo, baseMat);
+              b.position.set(bx, 0.035, bz);
+              b.rotation.y = Math.PI / 4;
+              scene.add(b);
+            });
+
+            const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const line1B = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 74), lineMat);
+            line1B.rotation.x = -Math.PI / 2;
+            line1B.rotation.z = -Math.PI / 4;
+            line1B.position.set(26.1, 0.014, -26.1);
+            scene.add(line1B);
+
+            const line3B = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 74), lineMat);
+            line3B.rotation.x = -Math.PI / 2;
+            line3B.rotation.z = Math.PI / 4;
+            line3B.position.set(-26.1, 0.014, -26.1);
+            scene.add(line3B);
+
+            const boxGeo = new THREE.RingGeometry(0.68, 0.72, 4);
+            [0.76, -0.76].forEach((bx) => {
+              const box = new THREE.Mesh(boxGeo, lineMat);
+              box.rotation.x = -Math.PI / 2;
+              box.rotation.z = Math.PI / 4;
+              box.scale.set(0.85, 1.35, 1);
+              box.position.set(bx, 0.014, 0.05);
+              scene.add(box);
+            });
+
+            fenceMat = new THREE.MeshStandardMaterial({
+              map: createOutfieldWallTexture(0),
+              roughness: 0.72
+            });
+            const fenceCurve = new THREE.CylinderGeometry(86, 86, 4.0, 56, 1, true, Math.PI * 0.70, Math.PI * 0.60);
+            fenceCurve.scale(-1, 1, 1);
+            const fence = new THREE.Mesh(fenceCurve, fenceMat);
+            fence.position.set(0, 2.0, -10);
+            scene.add(fence);
+
+            scoreboardMat = new THREE.MeshStandardMaterial({ color: 0x064e3b, roughness: 0.5 });
+            scoreboardScreenMat = new THREE.MeshBasicMaterial({ map: createScoreboardCanvasTexture(0) });
+            const sbFrame = new THREE.Mesh(new THREE.BoxGeometry(26, 10.5, 1.5), scoreboardMat);
+            sbFrame.position.set(0, 7.6, -97.5);
+            scene.add(sbFrame);
+            const sbScreen = new THREE.Mesh(new THREE.PlaneGeometry(24.2, 9.0), scoreboardScreenMat);
+            sbScreen.position.set(0, 7.6, -96.7);
+            scene.add(sbScreen);
+
+            const towerPositions = [[-46, 23, -76], [46, 23, -76], [-68, 21, -36], [68, 21, -36]];
+            towerPositions.forEach(([tx, ty, tz]) => {
+              const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.52, ty, 8),
+                new THREE.MeshStandardMaterial({ color: 0x64748b })
+              );
+              pole.position.set(tx, ty / 2, tz);
+              scene.add(pole);
+
+              const lightBank = new THREE.Mesh(
+                new THREE.BoxGeometry(5.8, 2.4, 0.85),
+                new THREE.MeshBasicMaterial({ color: 0xfef9c3 })
+              );
+              lightBank.position.set(tx, ty, tz);
+              lightBank.lookAt(0, 0, -18);
+              scene.add(lightBank);
+            });
+
+            const szEdges = new THREE.EdgesGeometry(new THREE.PlaneGeometry(SZ.width, SZ.height));
+            strikeZoneFrame = new THREE.LineSegments(
+              szEdges,
+              new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 })
+            );
+            strikeZoneFrame.position.set(0, SZ.centerY, SZ.catchZ);
+            scene.add(strikeZoneFrame);
+
+            mittGroup = new THREE.Group();
+            mittGroup.position.set(0, SZ.centerY, SZ.catchZ);
+
+            const mittLeather = new THREE.MeshStandardMaterial({
+              color: 0x9a3412,
+              roughness: 0.45,
+              transparent: true,
+              opacity: 0.26,
+              depthWrite: false
+            });
+            const mittWeb = new THREE.MeshStandardMaterial({
+              color: 0xd97706,
+              roughness: 0.5,
+              transparent: true,
+              opacity: 0.28,
+              depthWrite: false
+            });
+
+            const mittBody = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.138, 0.05, 28), mittLeather);
+            mittBody.rotation.x = Math.PI / 2;
+            mittGroup.add(mittBody);
+
+            const pocketRing = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.024, 12, 24), mittWeb);
+            pocketRing.position.z = -0.015;
+            mittGroup.add(pocketRing);
+
+            const targetRingMesh = new THREE.Mesh(
+              new THREE.RingGeometry(0.055, 0.068, 32),
+              new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.34 })
+            );
+            targetRingMesh.position.z = -0.032;
+            mittGroup.add(targetRingMesh);
+
+            const outerRing = new THREE.Mesh(
+              new THREE.RingGeometry(0.138, 0.148, 32),
+              new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+            );
+            outerRing.position.z = -0.032;
+            mittGroup.add(outerRing);
+
+            scene.add(mittGroup);
+
+            const ballTexture = createBaseballTexture();
+            const ballGeo = new THREE.SphereGeometry(0.074, 40, 40);
+            const ballMat = new THREE.MeshStandardMaterial({
+              map: ballTexture,
+              roughness: 0.30,
+              metalness: 0.02
+            });
+            baseballMesh = new THREE.Mesh(ballGeo, ballMat);
+            baseballMesh.visible = false;
+            scene.add(baseballMesh);
+
+            catchMarkerMesh = new THREE.Mesh(
+              new THREE.RingGeometry(0.045, 0.062, 28),
+              new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+            );
+            catchMarkerMesh.visible = false;
+            scene.add(catchMarkerMesh);
+
+            ballShadowMesh = new THREE.Mesh(
+              new THREE.CircleGeometry(0.08, 16),
+              new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 })
+            );
+            ballShadowMesh.rotation.x = -Math.PI / 2;
+            ballShadowMesh.position.y = 0.02;
+            ballShadowMesh.visible = false;
+            scene.add(ballShadowMesh);
+
+            const trailGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+            trailLine = new THREE.Line(
+              trailGeo,
+              new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 })
+            );
+            trailLine.visible = false;
+            scene.add(trailLine);
+
+            throwBallMesh = new THREE.Mesh(
+              new THREE.SphereGeometry(0.06, 16, 16),
+              new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            throwBallMesh.visible = false;
+            scene.add(throwBallMesh);
+
+            pitcherRig = createArticulatedHumanoid(0x1d4ed8, 0xf8fafc, 0x1e3a8a, 0x0f172a, true);
+            pitcherRig.root.position.set(0, 0.25, -MOUND_DISTANCE_M);
+            scene.add(pitcherRig.root);
+
+            batterRig = createArticulatedHumanoid(0xb91c1c, 0xf1f5f9, 0x7f1d1d, 0x1e293b, false);
+            batterRig.root.position.set(0.76, 0.015, -0.05);
+            batterRig.root.rotation.y = -Math.PI * 0.48;
+            batterRig.rightLeg.hip.rotation.set(0, 0, -0.14);
+            batterRig.rightLeg.knee.rotation.set(0.18, 0, 0);
+            batterRig.leftLeg.hip.rotation.set(0, 0, 0.14);
+            batterRig.leftLeg.knee.rotation.set(0.18, 0, 0);
+            batterRig.rightArm.shoulder.rotation.set(-1.35, -0.4, -0.55);
+            batterRig.rightArm.elbow.rotation.set(-1.45, 0, 0);
+            batterRig.leftArm.shoulder.rotation.set(-1.15, 0.5, 0.45);
+            batterRig.leftArm.elbow.rotation.set(-1.10, 0, 0);
+
+            const bat = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.022, 0.034, 0.86, 12),
+              new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4 })
+            );
+            bat.position.set(0, -0.38, 0.08);
+            bat.rotation.set(0.25, 0, 0.18);
+            batterRig.rightArm.wrist.add(bat);
+            scene.add(batterRig.root);
+
+            const fielderCoords = [
+              [17.5, -21.5],
+              [8.5, -34.5],
+              [-8.5, -34.5],
+              [-17.5, -21.5],
+              [-32, -56],
+              [0, -64],
+              [32, -56]
+            ];
+            fielderCoords.forEach(([fx, fz]) => {
+              const fRig = createArticulatedHumanoid(0x1d4ed8, 0xf8fafc, 0x1e3a8a, 0x0f172a, true);
+              fRig.root.position.set(fx, 0, fz);
+              fRig.chest.rotation.x = 0.22;
+              fRig.rightLeg.hip.rotation.set(-0.22, 0, -0.12);
+              fRig.rightLeg.knee.rotation.set(0.35, 0, 0);
+              fRig.leftLeg.hip.rotation.set(-0.22, 0, 0.12);
+              fRig.leftLeg.knee.rotation.set(0.35, 0, 0);
+              fRig.rightArm.shoulder.rotation.set(-0.55, 0, -0.15);
+              fRig.rightArm.elbow.rotation.set(-0.65, 0, 0);
+              fRig.leftArm.shoulder.rotation.set(-0.55, 0, 0.15);
+              fRig.leftArm.elbow.rotation.set(-0.65, 0, 0);
+              scene.add(fRig.root);
+              fielders.push(fRig);
+            });
+
+            const runnerRig = createArticulatedHumanoid(0xdc2626, 0xf8fafc, 0x991b1b, 0x1e293b, false);
+            runner1BMesh = runnerRig.root;
+            runner1BMesh.position.set(19.3, 0, -19.3);
+            runner1BMesh.rotation.y = -Math.PI * 0.75;
+            runnerRig.chest.rotation.x = 0.26;
+            runnerRig.rightLeg.hip.rotation.set(-0.35, 0, 0);
+            runnerRig.rightLeg.knee.rotation.set(0.45, 0, 0);
+            runnerRig.leftLeg.hip.rotation.set(0.25, 0, 0);
+            runnerRig.leftLeg.knee.rotation.set(0.35, 0, 0);
+            runner1BMesh.visible = false;
+            scene.add(runner1BMesh);
+
+            applyStadiumTheme(0);
+          } catch (_) {
+            useThree = false;
+          }
+        }
+
+        if (!useThree) {
+          ctx2d = ui.canvas.getContext('2d');
+          ui.canvas.width = w;
+          ui.canvas.height = h;
+        }
+      }
+
+      /**
+       * =========================================================================
+       * 5. BUILT-IN 3D PERSPECTIVE FALLBACK RENDERER (WITH LEVEL THEMES)
+       * =========================================================================
+       */
+      function project3DToScreen(x, y, z, w, h) {
+        const camX = 0, camY = 1.08, camZ = 1.58;
+        const lookY = 0.90, lookZ = -18.44;
+        const pitchAngle = Math.atan2(lookY - camY, camZ - lookZ);
+        const dx = x - camX;
+        const dy = y - camY;
+        const dz = camZ - z;
+        const ry = dy * Math.cos(pitchAngle) + dz * Math.sin(pitchAngle);
+        const rz = Math.max(0.15, -dy * Math.sin(pitchAngle) + dz * Math.cos(pitchAngle));
+        const fovRad = (44 * Math.PI) / 180;
+        const f = (h * 0.5) / Math.tan(fovRad * 0.5);
+        return {
+          sx: w * 0.5 + (dx / rz) * f,
+          sy: h * 0.5 - (ry / rz) * f,
+          scale: f / rz
+        };
+      }
+
+      function renderFallback3D() {
+        if (!ctx2d) return;
+        const w = ui.canvas.width;
+        const h = ui.canvas.height;
+        const lvl = LEVELS[state.levelIdx] || LEVELS[0];
+        const t = lvl.theme;
+        ctx2d.clearRect(0, 0, w, h);
+
+        const skyGrad = ctx2d.createLinearGradient(0, 0, 0, h * 0.52);
+        skyGrad.addColorStop(0, t.skyTop);
+        skyGrad.addColorStop(1, t.skyBot);
+        ctx2d.fillStyle = skyGrad;
+        ctx2d.fillRect(0, 0, w, h * 0.52);
+
+        const grassGrad = ctx2d.createLinearGradient(0, h * 0.48, 0, h);
+        grassGrad.addColorStop(0, t.grass2DTop);
+        grassGrad.addColorStop(1, t.grass2DBot);
+        ctx2d.fillStyle = grassGrad;
+        ctx2d.fillRect(0, h * 0.48, w, h * 0.52);
+
+        const pHome = project3DToScreen(0, 0, 0, w, h);
+        const p1B = project3DToScreen(19.3, 0, -19.3, w, h);
+        const p2B = project3DToScreen(0, 0, -38.6, w, h);
+        const p3B = project3DToScreen(-19.3, 0, -19.3, w, h);
+
+        ctx2d.fillStyle = t.dirt2D;
+        ctx2d.beginPath();
+        ctx2d.moveTo(pHome.sx, pHome.sy);
+        ctx2d.lineTo(p1B.sx, p1B.sy);
+        ctx2d.lineTo(p2B.sx, p2B.sy);
+        ctx2d.lineTo(p3B.sx, p3B.sy);
+        ctx2d.closePath();
+        ctx2d.fill();
+
+        const pMound = project3DToScreen(0, 0.25, -MOUND_DISTANCE_M, w, h);
+        ctx2d.fillStyle = t.dirt2D;
+        ctx2d.beginPath();
+        ctx2d.ellipse(pMound.sx, pMound.sy + 4, pMound.scale * 2.2, pMound.scale * 0.55, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        const fCoords = [[17.5, -21.5], [8.5, -34.5], [-8.5, -34.5], [-17.5, -21.5], [-32, -56], [0, -64], [32, -56]];
+        fCoords.forEach(([fx, fz]) => {
+          const pf = project3DToScreen(fx, 0.9, fz, w, h);
+          ctx2d.fillStyle = '#1d4ed8';
+          ctx2d.fillRect(pf.sx - pf.scale * 0.22, pf.sy - pf.scale * 0.45, pf.scale * 0.44, pf.scale * 0.85);
+          ctx2d.fillStyle = '#f1c27d';
+          ctx2d.beginPath();
+          ctx2d.arc(pf.sx, pf.sy - pf.scale * 0.62, pf.scale * 0.16, 0, Math.PI * 2);
+          ctx2d.fill();
+        });
+
+        if (fbRunnerPos.visible) {
+          const pr = project3DToScreen(fbRunnerPos.x, 0.9, fbRunnerPos.z, w, h);
+          ctx2d.fillStyle = '#dc2626';
+          ctx2d.fillRect(pr.sx - pr.scale * 0.24, pr.sy - pr.scale * 0.5, pr.scale * 0.48, pr.scale * 0.95);
+          ctx2d.fillStyle = '#fef08a';
+          ctx2d.beginPath();
+          ctx2d.arc(pr.sx, pr.sy - pr.scale * 0.68, pr.scale * 0.18, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+
+        const form = DELIVERY_FORMS[state.pitcherForm] || DELIVERY_FORMS.OVERHAND;
+        const isLeft = state.pitcherHand === 'L';
+        const handSign = isLeft ? -1 : 1;
+        const pTop = project3DToScreen(0, 1.85, -MOUND_DISTANCE_M, w, h);
+        const pBot = project3DToScreen(0, 0.25, -MOUND_DISTANCE_M, w, h);
+        const pH = pBot.sy - pTop.sy;
+        const pp = fbPitcherAnim.phaseP;
+        const dipOffset = form.key === 'SUBMARINE' ? pH * 0.16 * Math.max(0, (pp - 0.4) / 0.6) : 0;
+
+        ctx2d.save();
+        ctx2d.translate(pTop.sx, pTop.sy + pH * 0.4 + dipOffset);
+        ctx2d.rotate(-handSign * form.spineTiltRad * 0.55 * Math.max(0, (pp - 0.4) / 0.6));
+        ctx2d.fillStyle = '#1d4ed8';
+        ctx2d.fillRect(-pH * 0.16, -pH * 0.18, pH * 0.32, pH * 0.42);
+        ctx2d.fillStyle = '#f1c27d';
+        ctx2d.beginPath();
+        ctx2d.arc(0, -pH * 0.28, pH * 0.11, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        const shX = -handSign * pH * 0.16;
+        const shY = -pH * 0.12;
+        let elX, elY, hdX, hdY;
+        if (pp < 0.45) {
+          elX = shX - handSign * pH * 0.08;
+          elY = shY + pH * 0.14;
+          hdX = shX + handSign * pH * 0.05;
+          hdY = shY + pH * 0.04;
+        } else if (pp < 0.75) {
+          const ck = (pp - 0.45) / 0.30;
+          const slotRad = form.armSlotRad;
+          elX = shX - handSign * Math.sin(slotRad) * pH * 0.22 * ck;
+          elY = shY - Math.cos(slotRad) * pH * 0.22 * ck;
+          hdX = elX - handSign * Math.sin(slotRad * 0.7) * pH * 0.18 * ck;
+          hdY = elY - Math.cos(slotRad * 0.7) * pH * 0.22 * ck;
+        } else {
+          const wk = (pp - 0.75) / 0.25;
+          const slotRad = form.armSlotRad;
+          elX = shX - handSign * Math.sin(slotRad) * pH * 0.20;
+          elY = shY - Math.cos(slotRad) * pH * (0.20 - 0.28 * wk);
+          hdX = elX - handSign * Math.sin(slotRad * 0.8) * pH * 0.18;
+          hdY = elY - Math.cos(slotRad * 0.8) * pH * (0.20 - 0.34 * wk);
+        }
+
+        ctx2d.strokeStyle = '#1d4ed8';
+        ctx2d.lineWidth = Math.max(3, pH * 0.075);
+        ctx2d.lineCap = 'round';
+        ctx2d.beginPath();
+        ctx2d.moveTo(shX, shY);
+        ctx2d.lineTo(elX, elY);
+        ctx2d.stroke();
+
+        ctx2d.strokeStyle = '#0f172a';
+        ctx2d.lineWidth = Math.max(2.5, pH * 0.06);
+        ctx2d.beginPath();
+        ctx2d.moveTo(elX, elY);
+        ctx2d.lineTo(hdX, hdY);
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        const anatomicalRightLegLift = isLeft ? fbPitcherAnim.legLift * pH * 0.22 : 0;
+        const anatomicalLeftLegLift = !isLeft ? fbPitcherAnim.legLift * pH * 0.22 : 0;
+        ctx2d.fillStyle = '#f8fafc';
+        ctx2d.fillRect(pTop.sx - pH * 0.15, pTop.sy + pH * 0.64 - anatomicalRightLegLift, pH * 0.12, pH * 0.36);
+        ctx2d.fillRect(pTop.sx + pH * 0.03, pTop.sy + pH * 0.64 - anatomicalLeftLegLift, pH * 0.12, pH * 0.36);
+
+        const bTop = project3DToScreen(0.76, 1.72, -0.05, w, h);
+        const bBot = project3DToScreen(0.76, 0.015, -0.05, w, h);
+        const bH = bBot.sy - bTop.sy;
+        ctx2d.fillStyle = '#b91c1c';
+        ctx2d.fillRect(bTop.sx - bH * 0.15, bTop.sy + bH * 0.2, bH * 0.3, bH * 0.42);
+        ctx2d.fillStyle = '#f1f5f9';
+        ctx2d.fillRect(bTop.sx - bH * 0.13, bTop.sy + bH * 0.62, bH * 0.26, bH * 0.38);
+        ctx2d.strokeStyle = '#d97706';
+        ctx2d.lineWidth = Math.max(3, bH * 0.04);
+        ctx2d.beginPath();
+        ctx2d.moveTo(bTop.sx - bH * 0.1, bTop.sy + bH * 0.28);
+        ctx2d.lineTo(bTop.sx - bH * 0.28 - fbBatterSwing * bH * 0.35, bTop.sy - bH * 0.08 + fbBatterSwing * bH * 0.35);
+        ctx2d.stroke();
+
+        const szTL = project3DToScreen(SZ.minX, SZ.maxY, SZ.catchZ, w, h);
+        const szBR = project3DToScreen(SZ.maxX, SZ.minY, SZ.catchZ, w, h);
+        ctx2d.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx2d.lineWidth = 2;
+        ctx2d.strokeRect(szTL.sx, szTL.sy, szBR.sx - szTL.sx, szBR.sy - szTL.sy);
+
+        if (fbCatchMarker.visible) {
+          const pc = project3DToScreen(fbCatchMarker.x, fbCatchMarker.y, fbCatchMarker.z, w, h);
+          ctx2d.strokeStyle = '#4ade80';
+          ctx2d.lineWidth = 2.5;
+          ctx2d.beginPath();
+          ctx2d.arc(pc.sx, pc.sy, Math.max(8, pc.scale * 0.055), 0, Math.PI * 2);
+          ctx2d.stroke();
+        }
+
+        const mx = state.mittNorm.x * (SZ.width * 0.5);
+        const my = SZ.centerY + state.mittNorm.y * (SZ.height * 0.5);
+        const pm = project3DToScreen(mx, my, SZ.catchZ, w, h);
+        const rOuter = pm.scale * 0.148;
+        const rInner = pm.scale * 0.062;
+
+        ctx2d.save();
+        ctx2d.globalAlpha = 0.26;
+        ctx2d.fillStyle = 'rgba(154, 52, 18, 0.85)';
+        ctx2d.beginPath();
+        ctx2d.arc(pm.sx, pm.sy, rOuter, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        ctx2d.strokeStyle = '#38bdf8';
+        ctx2d.lineWidth = 2.5;
+        ctx2d.beginPath();
+        ctx2d.arc(pm.sx, pm.sy, rOuter, 0, Math.PI * 2);
+        ctx2d.stroke();
+
+        ctx2d.strokeStyle = '#facc15';
+        ctx2d.lineWidth = 2.5;
+        ctx2d.beginPath();
+        ctx2d.arc(pm.sx, pm.sy, rInner, 0, Math.PI * 2);
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        if (fbTrail.length > 1) {
+          ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx2d.lineWidth = 2.5;
+          ctx2d.beginPath();
+          fbTrail.forEach((pt, idx) => {
+            const pp = project3DToScreen(pt.x, pt.y, pt.z, w, h);
+            if (idx === 0) ctx2d.moveTo(pp.sx, pp.sy);
+            else ctx2d.lineTo(pp.sx, pp.sy);
+          });
+          ctx2d.stroke();
+        }
+
+        if (fbBall.visible) {
+          const pb = project3DToScreen(fbBall.x, fbBall.y, fbBall.z, w, h);
+          const rad = Math.max(7, pb.scale * 0.074);
+          ctx2d.save();
+          ctx2d.translate(pb.sx, pb.sy);
+          ctx2d.fillStyle = '#ffffff';
+          ctx2d.beginPath();
+          ctx2d.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.strokeStyle = '#475569';
+          ctx2d.lineWidth = 1.5;
+          ctx2d.stroke();
+
+          ctx2d.rotate(fbBall.rotZ);
+          const seamY = Math.cos(fbBall.rotX) * rad * 0.65;
+          const seamX = Math.sin(fbBall.rotY) * rad * 0.65;
+          ctx2d.strokeStyle = '#ef4444';
+          ctx2d.lineWidth = Math.max(2.2, rad * 0.22);
+
+          ctx2d.beginPath();
+          ctx2d.ellipse(seamX, seamY, rad * 0.78, rad * 0.34, 0.25, 0, Math.PI * 2);
+          ctx2d.stroke();
+
+          ctx2d.beginPath();
+          ctx2d.ellipse(-seamX, -seamY, rad * 0.78, rad * 0.34, -0.25, 0, Math.PI * 2);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        if (fbThrowBall.visible) {
+          const pt = project3DToScreen(fbThrowBall.x, fbThrowBall.y, fbThrowBall.z, w, h);
+          ctx2d.fillStyle = '#fef08a';
+          ctx2d.beginPath();
+          ctx2d.arc(pt.sx, pt.sy, Math.max(4, pt.scale * 0.06), 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+      }
+
+      /**
+       * =========================================================================
+       * 6. GAME LOGIC, GUARANTEED STEALS, EXACT +250 CS POINTS & CAREER PROFILE
+       * =========================================================================
+       */
+      function getCareerAttemptCount(increment = false) {
+        try {
+          const key = 'the_catcher_career_attempts';
+          let count = parseInt(localStorage.getItem(key) || '0', 10);
+          if (isNaN(count) || count < 0) count = 0;
+          if (increment) {
+            count += 1;
+            localStorage.setItem(key, String(count));
+          }
+          return Math.max(1, count);
+        } catch (_) {
+          return 1;
+        }
+      }
+
+      function assignNewPitcher(isInitial = false) {
+        const lvl = LEVELS[state.levelIdx];
+        if (state.mode === 'PRACTICE') {
+          state.pitcherHand = state.practiceHand === 'RANDOM'
+            ? (Math.random() < 0.65 ? 'R' : 'L')
+            : state.practiceHand;
+          state.pitcherForm = state.practiceForm === 'RANDOM'
+            ? FORM_KEYS[Math.floor(Math.random() * FORM_KEYS.length)]
+            : state.practiceForm;
+        } else {
+          if (isInitial && state.levelIdx === 0) {
+            state.pitcherHand = 'R';
+            state.pitcherForm = 'OVERHAND';
+          } else {
+            state.pitcherHand = Math.random() < 0.62 ? 'R' : 'L';
+            const forms = lvl.allowedForms;
+            state.pitcherForm = forms[Math.floor(Math.random() * forms.length)];
+          }
+        }
+        syncPitcherHandednessVisuals();
+      }
+
+      function updateHUD() {
+        const lvl = LEVELS[state.levelIdx];
+        const quota = getStageQuota(state.levelIdx);
+        const isPractice = state.mode === 'PRACTICE';
+        const isRealSpeed = state.speedMode === 'REAL';
+        const form = DELIVERY_FORMS[state.pitcherForm] || DELIVERY_FORMS.OVERHAND;
+
+        ui.levelBadge.textContent = `LV.${lvl.id}`;
+        ui.levelName.textContent = lvl.name;
+        ui.score.textContent = state.score.toLocaleString();
+        ui.teamBadge.textContent = isPractice ? '練習' : state.teamName;
+        ui.stadiumShort.textContent = lvl.stadiumShort;
+
+        if (isRealSpeed) {
+          ui.realSpeedBadge.classList.remove('hidden');
+        } else {
+          ui.realSpeedBadge.classList.add('hidden');
+        }
+
+        if (state.pitcherHand === 'L') {
+          ui.pitcherHand.textContent = '左投';
+          ui.pitcherHand.className = 'text-[9px] font-black px-1.5 py-0 rounded bg-rose-600 text-white whitespace-nowrap';
+        } else {
+          ui.pitcherHand.textContent = '右投';
+          ui.pitcherHand.className = 'text-[9px] font-black px-1.5 py-0 rounded bg-blue-600 text-white whitespace-nowrap';
+        }
+        ui.pitcherForm.textContent = form.label;
+
+        if (isPractice) {
+          ui.modeBadge.classList.remove('hidden');
+          ui.practiceExitBtn.classList.remove('hidden');
+          const cyclePitchNum = (state.pitchesInLevel % PITCHES_PER_LEVEL) + (state.phase === 'PITCHING' || state.phase === 'POST_CATCH' || state.phase === 'THROWING_2B' || state.phase === 'STEAL_RESULT' ? 1 : 0);
+          ui.pitchCount.textContent = `${state.pitchesInLevel}球 (枠${cyclePitchNum}/${PITCHES_PER_LEVEL})`;
+          ui.quotaContainer.classList.add('hidden');
+          ui.quotaBarWrap.classList.add('hidden');
+        } else {
+          ui.modeBadge.classList.add('hidden');
+          ui.practiceExitBtn.classList.add('hidden');
+          ui.pitchCount.textContent = `${state.pitchesInLevel}/${PITCHES_PER_LEVEL}`;
+          ui.quotaContainer.classList.remove('hidden');
+          ui.quotaBarWrap.classList.remove('hidden');
+
+          const quotaMet = state.stagePoints >= quota;
+          ui.stagePts.textContent = `${state.stagePoints}/${quota}`;
+          ui.stagePts.className = quotaMet
+            ? 'text-amber-400 font-mono-tech font-black'
+            : 'text-emerald-400 font-mono-tech font-black';
+
+          const pct = Math.min(100, Math.round((state.stagePoints / quota) * 100));
+          ui.quotaBar.style.width = `${pct}%`;
+        }
+      }
+
+      function showJudgment(mainText, subText, colorClass) {
+        ui.judgmentText.textContent = mainText;
+        ui.judgmentText.className = `font-sport text-4xl sm:text-6xl font-black italic drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)] ${colorClass}`;
+        ui.judgmentSub.textContent = subText;
+        ui.judgmentPopup.classList.remove('hidden');
+        ui.judgmentPopup.classList.remove('animate-pop');
+        void ui.judgmentPopup.offsetWidth;
+        ui.judgmentPopup.classList.add('animate-pop');
+      }
+
+      function hideJudgment() {
+        ui.judgmentPopup.classList.add('hidden');
+      }
+
+      function updateRunnerPosition(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        const rx = 19.3 * (1 - clamped);
+        const rz = -19.3 * (1 + clamped);
+        if (useThree && runner1BMesh) {
+          runner1BMesh.position.set(rx, 0, rz);
+        } else {
+          fbRunnerPos.x = rx;
+          fbRunnerPos.z = rz;
+        }
+      }
+
+      function pickRandomSubset(arr, count) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, Math.min(count, copy.length));
+      }
+
+      function openJBLDraftSelection() {
+        clearPendingNextPitchTimer();
+        state.phase = 'DRAFT_SELECT';
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+
+        const pts = state.stagePoints;
+        let rankLabel = 'ドラフト4位指名';
+        let clubCount = 2;
+        if (pts >= 900) {
+          rankLabel = 'ドラフト1位・複数球団競合指名！';
+          clubCount = 6;
+        } else if (pts >= 800) {
+          rankLabel = 'ドラフト1位単独指名！';
+          clubCount = 4;
+        } else if (pts >= 750) {
+          rankLabel = 'ドラフト2位指名';
+          clubCount = 3;
+        }
+        state.draftRankText = rankLabel;
+
+        ui.selBadge.textContent = 'JBL DRAFT MEETING';
+        ui.selBadge.className = 'inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-xs font-black mb-1';
+        ui.selTitle.textContent = 'ジャパンベースボールリーグ ドラフト会議';
+        ui.selSubtitle.textContent = `高校ステージ成績: ${pts} PTS — ${rankLabel}`;
+
+        const offeredClubs = pickRandomSubset(JBL_CLUBS, clubCount);
+        ui.selCardsGrid.innerHTML = '';
+
+        offeredClubs.forEach((club) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'action-btn bg-slate-900/95 hover:bg-slate-800 border border-slate-600 hover:border-amber-400 rounded-xl p-2.5 text-left transition active:scale-98 shadow-lg';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded" style="background:${club.badgeBg};color:${club.badgeText};">${club.league}</span>
+              <span class="text-[11px] font-black text-amber-300">${rankLabel}</span>
+            </div>
+            <div class="text-sm sm:text-base font-black text-white mt-1">${club.name}</div>
+            <div class="text-[10px] text-emerald-300 font-bold mt-0.5">${club.scout}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${club.desc}</div>
+          `;
+          card.onclick = (e) => {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            window.handleSelectClub('JBL', club.name, rankLabel);
+          };
+          ui.selCardsGrid.appendChild(card);
+        });
+
+        ui.selectionOverlay.classList.remove('hidden');
+      }
+
+      function openWBLOfferSelection() {
+        clearPendingNextPitchTimer();
+        state.phase = 'MLB_OFFER_SELECT';
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+
+        const pts = state.stagePoints;
+        let contractTier = 'ワールド契約・正捕手候補 (年俸3億円)';
+        let clubCount = 3;
+        if (pts >= 800) {
+          contractTier = '超大型5年契約・球団の顔オファー (年俸18億円)';
+          clubCount = 5;
+        } else if (pts >= 650) {
+          contractTier = '複数年主力正捕手契約 (年俸9億円)';
+          clubCount = 4;
+        }
+        state.wblContractText = contractTier;
+
+        ui.selBadge.textContent = 'WBL GLOBAL TRANSFER OFFERS';
+        ui.selBadge.className = 'inline-block px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/60 text-sky-300 text-xs font-black mb-1';
+        ui.selTitle.textContent = 'WBL ワールド球団オファー選択';
+        ui.selSubtitle.textContent = `JBL一軍成績: ${pts} PTS — ${contractTier}`;
+
+        const offeredClubs = pickRandomSubset(WBL_CLUBS, clubCount);
+        ui.selCardsGrid.innerHTML = '';
+
+        offeredClubs.forEach((club) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'action-btn bg-slate-900/95 hover:bg-slate-800 border border-slate-600 hover:border-sky-400 rounded-xl p-2.5 text-left transition active:scale-98 shadow-lg';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded" style="background:${club.badgeBg};color:${club.badgeText};">${club.league}</span>
+              <span class="text-[10px] font-black text-sky-300">${contractTier}</span>
+            </div>
+            <div class="text-sm sm:text-base font-black text-white mt-1">${club.name}</div>
+            <div class="text-[10px] text-amber-300 font-bold mt-0.5">${club.scout}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${club.desc}</div>
+          `;
+          card.onclick = (e) => {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            window.handleSelectClub('WBL', club.name, contractTier);
+          };
+          ui.selCardsGrid.appendChild(card);
+        });
+
+        ui.selectionOverlay.classList.remove('hidden');
+      }
+
+      window.handleSelectClub = function (stageType, clubName, detailText) {
+        sound.init();
+        clearPendingNextPitchTimer();
+        ui.selectionOverlay.classList.add('hidden');
+        state.teamName = clubName;
+
+        if (stageType === 'JBL') {
+          state.jblTeamName = clubName;
+          state.levelIdx = 1;
+          state.pitchesInLevel = 0;
+          state.stealsInLevel = 0;
+          state.stagePoints = 0;
+          state.phase = 'LEVEL_UP';
+          applyStadiumTheme(1);
+          assignNewPitcher(false);
+          updateHUD();
+
+          const nextLvl = LEVELS[state.levelIdx];
+          const nextQuota = getStageQuota(state.levelIdx);
+          ui.levelupTitle.textContent = `${clubName} 入団決定！`;
+          ui.levelupDesc.textContent = `${detailText} — ${nextLvl.stadiumName} でプロ生活開始！(規定Pt: ${nextQuota})`;
+          ui.levelupBanner.classList.remove('hidden');
+          state.nextPitchTimerId = setTimeout(() => {
+            state.nextPitchTimerId = null;
+            ui.levelupBanner.classList.add('hidden');
+            if (state.phase === 'LEVEL_UP') beginWindup();
+          }, 2200);
+        } else if (stageType === 'WBL') {
+          state.wblTeamName = clubName;
+          state.levelIdx = 3;
+          state.pitchesInLevel = 0;
+          state.stealsInLevel = 0;
+          state.stagePoints = 0;
+          state.phase = 'LEVEL_UP';
+          applyStadiumTheme(3);
+          assignNewPitcher(false);
+          updateHUD();
+
+          const nextLvl = LEVELS[state.levelIdx];
+          const nextQuota = getStageQuota(state.levelIdx);
+          ui.levelupTitle.textContent = `${clubName} 移籍決定！`;
+          ui.levelupDesc.textContent = `${detailText} — ${nextLvl.stadiumName} へ！(規定Pt: ${nextQuota})`;
+          ui.levelupBanner.classList.remove('hidden');
+          state.nextPitchTimerId = setTimeout(() => {
+            state.nextPitchTimerId = null;
+            ui.levelupBanner.classList.add('hidden');
+            if (state.phase === 'LEVEL_UP') beginWindup();
+          }, 2200);
+        }
+      };
+
+      function prepareNextPitch() {
+        clearPendingNextPitchTimer();
+        if (state.phase === 'IDLE' || state.phase === 'GAMEOVER') return;
+
+        if (state.mode === 'PRACTICE') {
+          if (state.pitchesInLevel > 0 && state.pitchesInLevel % PITCHES_PER_LEVEL === 0) {
+            state.stealsInLevel = 0;
+          }
+          if (state.practiceHand === 'RANDOM' || state.practiceForm === 'RANDOM') {
+            assignNewPitcher(false);
+          }
+          updateHUD();
+          beginWindup();
+          return;
+        }
+
+        const currentQuota = getStageQuota(state.levelIdx);
+
+        if (state.pitchesInLevel >= PITCHES_PER_LEVEL) {
+          state.stageScores[state.levelIdx] = state.stagePoints;
+
+          if (state.stagePoints < currentQuota) {
+            triggerGameOver(false);
+            return;
+          }
+
+          if (state.levelIdx === 0) {
+            openJBLDraftSelection();
+            return;
+          } else if (state.levelIdx === 1) {
+            state.levelIdx = 2;
+            state.pitchesInLevel = 0;
+            state.stealsInLevel = 0;
+            state.stagePoints = 0;
+            state.phase = 'LEVEL_UP';
+            applyStadiumTheme(2);
+            assignNewPitcher(false);
+            updateHUD();
+
+            const nextLvl = LEVELS[state.levelIdx];
+            const nextQuota = getStageQuota(state.levelIdx);
+            ui.levelupTitle.textContent = `${state.teamName} 一軍昇格！`;
+            ui.levelupDesc.textContent = `規定Pt突破！舞台は ${nextLvl.stadiumName} へ！(規定Pt: ${nextQuota})`;
+            ui.levelupBanner.classList.remove('hidden');
+            state.nextPitchTimerId = setTimeout(() => {
+              state.nextPitchTimerId = null;
+              ui.levelupBanner.classList.add('hidden');
+              if (state.phase === 'LEVEL_UP') beginWindup();
+            }, 2200);
+            return;
+          } else if (state.levelIdx === 2) {
+            openWBLOfferSelection();
+            return;
+          } else {
+            triggerGameOver(true);
+            return;
+          }
+        }
+
+        if (state.pitchesInLevel === 5) {
+          assignNewPitcher(false);
+        }
+        updateHUD();
+
+        beginWindup();
+      }
+
+      function shouldTriggerStealOnCurrentPitch() {
+        const pitchesInCurrentBlock = state.pitchesInLevel % PITCHES_PER_LEVEL;
+        const remainingInBlock = PITCHES_PER_LEVEL - pitchesInCurrentBlock;
+        if (state.stealsInLevel < 1 && remainingInBlock <= 1) {
+          return true;
+        }
+        return Math.random() < 0.14;
+      }
+
+      function beginWindup() {
+        clearPendingNextPitchTimer();
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+        resetPitcherPose();
+
+        const triggerSteal = shouldTriggerStealOnCurrentPitch();
+        state.hasRunner1B = triggerSteal;
+        state.isStealing = false;
+        state.stealProgress = 0;
+        state.stealResolved = false;
+        state.stealPointsAwarded = false;
+        state.lastCatchQuality = null;
+
+        if (triggerSteal) {
+          state.stealsInLevel += 1;
+        }
+
+        if (state.hasRunner1B) {
+          ui.runnerIndicator.classList.remove('hidden');
+          if (useThree && runner1BMesh) {
+            runner1BMesh.visible = true;
+            runner1BMesh.position.set(19.3, 0, -19.3);
+          } else {
+            fbRunnerPos = { x: 19.3, z: -19.3, visible: true };
+          }
+        } else {
+          ui.runnerIndicator.classList.add('hidden');
+          if (useThree && runner1BMesh) runner1BMesh.visible = false;
+          else fbRunnerPos.visible = false;
+        }
+
+        if (useThree && baseballMesh) {
+          baseballMesh.visible = false;
+          ballShadowMesh.visible = false;
+          trailLine.visible = false;
+          throwBallMesh.visible = false;
+        } else {
+          fbBall.visible = false;
+          fbThrowBall.visible = false;
+          fbTrail.length = 0;
+          fbBatterSwing = 0;
+        }
+
+        ui.velKmh.textContent = '--- km/h';
+        ui.velMph.textContent = '-- MPH';
+        ui.pitchType.textContent = 'WINDUP...';
+        ui.spinRpm.textContent = '---- rpm';
+
+        state.phase = 'WINDUP';
+        state.windupTimer = 0;
+      }
+
+      function releasePitch() {
+        const lvl = LEVELS[state.levelIdx];
+        const form = DELIVERY_FORMS[state.pitcherForm] || DELIVERY_FORMS.OVERHAND;
+        const handSign = state.pitcherHand === 'L' ? -1 : 1;
+
+        const eligiblePitches = lvl.pitches.filter((p) => form.pitches.includes(p));
+        const pool = eligiblePitches.length > 0 ? eligiblePitches : lvl.pitches;
+        const pitchName = pool[Math.floor(Math.random() * pool.length)];
+        const spec = PITCH_SPECS[pitchName];
+
+        const baseSpeed = lvl.speedRange[0] + Math.random() * (lvl.speedRange[1] - lvl.speedRange[0]);
+        const finalSpeedKmh = Math.round(baseSpeed * spec.speedMult * form.speedBonus);
+        const speedMph = (finalSpeedKmh * 0.621371).toFixed(1);
+        const jitteredRpm = spec.rpm + Math.round((Math.random() - 0.5) * 140);
+
+        const speedMetersPerSec = finalSpeedKmh / 3.6;
+        const flightDuration = (MOUND_DISTANCE_M / speedMetersPerSec) * getFlightTimeMultiplier();
+
+        const relX = form.releaseXBase * handSign;
+        const relY = form.releaseY;
+
+        const baseTargetX = (Math.random() * 2 - 1) * (SZ.width * 0.42);
+        const baseTargetY = SZ.centerY + (Math.random() * 2 - 1) * (SZ.height * 0.40);
+
+        const rawBreakX = spec.breakX * handSign * lvl.breakPower * form.horizBreakMult;
+        const rawBreakY = spec.breakY * lvl.breakPower * form.vertBreakMult;
+
+        const maxReachX = SZ.width * 0.5 * 1.15;
+        const maxReachY = SZ.height * 0.5 * 1.15;
+        const finalX = Math.max(-maxReachX, Math.min(maxReachX, baseTargetX + rawBreakX));
+        const finalY = Math.max(SZ.centerY - maxReachY, Math.min(SZ.centerY + maxReachY, baseTargetY + rawBreakY));
+
+        const visualAngularVel = ((jitteredRpm / 60) * Math.PI * 2) * 0.085;
+        const mirrorSpin = [spec.spinAxis[0], spec.spinAxis[1] * handSign, spec.spinAxis[2] * handSign];
+        const normAxis = normalizeVec3(mirrorSpin);
+
+        state.pitch = {
+          type: pitchName,
+          speedKmh: finalSpeedKmh,
+          speedMph: speedMph,
+          rpm: jitteredRpm,
+          duration: flightDuration,
+          elapsed: 0,
+          startPos: { x: relX, y: relY, z: -MOUND_DISTANCE_M },
+          baseEndPos: { x: baseTargetX, y: baseTargetY, z: SZ.catchZ },
+          finalPos: { x: finalX, y: finalY, z: SZ.catchZ },
+          arcLift: form.arcLift,
+          breakStartT: lvl.breakStartT,
+          spinAxis: useThree ? new THREE.Vector3(normAxis[0], normAxis[1], normAxis[2]) : normAxis,
+          angularVel: visualAngularVel,
+          trailPoints: []
+        };
+
+        if (useThree) {
+          if (pitcherRig) {
+            if (pitcherRig.rightHandBall) pitcherRig.rightHandBall.visible = false;
+            if (pitcherRig.leftHandBall) pitcherRig.leftHandBall.visible = false;
+          }
+          if (baseballMesh) {
+            baseballMesh.position.set(relX, relY, -MOUND_DISTANCE_M);
+            baseballMesh.rotation.set(0.4, 0.2, 0);
+            baseballMesh.visible = true;
+            ballShadowMesh.visible = true;
+            trailLine.visible = true;
+          }
+        } else {
+          fbBall.x = relX;
+          fbBall.y = relY;
+          fbBall.z = -MOUND_DISTANCE_M;
+          fbBall.rotX = 0.4;
+          fbBall.rotY = 0.2;
+          fbBall.rotZ = 0;
+          fbBall.visible = true;
+          fbTrail.length = 0;
+        }
+
+        ui.velKmh.textContent = `${finalSpeedKmh} km/h`;
+        ui.velMph.textContent = `${speedMph} MPH`;
+        ui.pitchType.textContent = state.speedMode === 'REAL'
+          ? `REAL ${flightDuration.toFixed(2)}s`
+          : 'IN FLIGHT';
+        ui.spinRpm.textContent = `${jitteredRpm} rpm`;
+
+        if (state.hasRunner1B && !state.stealResolved) {
+          state.isStealing = true;
+          ui.stealBanner.classList.remove('hidden');
+          ui.stealSubtext.textContent = '捕球後、下モニターを下にフリックして二塁送球！';
+        }
+
+        state.phase = 'PITCHING';
+      }
+
+      function computeBallPositionAtT(pitch, t) {
+        const start = pitch.startPos;
+        const baseEnd = pitch.baseEndPos;
+        const finalEnd = pitch.finalPos;
+
+        let breakFactor = 0;
+        if (t > pitch.breakStartT) {
+          const bt = (t - pitch.breakStartT) / (1 - pitch.breakStartT);
+          breakFactor = bt * bt;
+        }
+
+        const goalX = baseEnd.x + (finalEnd.x - baseEnd.x) * breakFactor;
+        const goalY = baseEnd.y + (finalEnd.y - baseEnd.y) * breakFactor;
+
+        const curX = start.x + (goalX - start.x) * t;
+        const curY = start.y + (goalY - start.y) * t + Math.sin(t * Math.PI) * (pitch.arcLift || 0.14) * (1 - t * 0.55);
+        const curZ = start.z + (finalEnd.z - start.z) * t;
+
+        return { x: curX, y: curY, z: curZ };
+      }
+
+      function evaluateCatch() {
+        const hitPos = state.pitch.finalPos;
+
+        if (useThree) {
+          if (baseballMesh) {
+            baseballMesh.position.set(hitPos.x, hitPos.y, hitPos.z);
+            baseballMesh.visible = false;
+          }
+          if (ballShadowMesh) ballShadowMesh.visible = false;
+          if (trailLine) trailLine.visible = false;
+          if (catchMarkerMesh) {
+            catchMarkerMesh.position.set(hitPos.x, hitPos.y, hitPos.z);
+            catchMarkerMesh.visible = true;
+            catchMarkerTimer = 0.65;
+          }
+        } else {
+          fbBall.x = hitPos.x;
+          fbBall.y = hitPos.y;
+          fbBall.z = hitPos.z;
+          fbBall.visible = false;
+          fbCatchMarker = { x: hitPos.x, y: hitPos.y, z: hitPos.z, visible: true };
+          catchMarkerTimer = 0.65;
+        }
+
+        const mittX = state.mittNorm.x * (SZ.width * 0.5);
+        const mittY = SZ.centerY + state.mittNorm.y * (SZ.height * 0.5);
+        const dist = Math.hypot(mittX - hitPos.x, mittY - hitPos.y);
+
+        let quality = 'BAD';
+        let pts = 0;
+        let colorClass = 'text-rose-500';
+
+        if (dist <= 0.072) {
+          quality = 'EXCELLENT';
+          pts = 100;
+          colorClass = 'text-amber-400';
+          state.stats.excellent++;
+        } else if (dist <= 0.160) {
+          quality = 'GOOD';
+          pts = 50;
+          colorClass = 'text-sky-400';
+          state.stats.good++;
+        } else {
+          quality = 'BAD';
+          pts = 0;
+          colorClass = 'text-rose-500';
+          state.stats.bad++;
+        }
+
+        state.lastCatchQuality = quality;
+        state.pitchesInLevel++;
+        state.stagePoints += pts;
+        state.score += pts;
+        state.stageScores[state.levelIdx] = state.stagePoints;
+
+        sound.playCatch(quality);
+        ui.pitchType.textContent = state.pitch.type;
+
+        if (state.isStealing && !state.stealResolved && quality === 'BAD') {
+          updateHUD();
+          resolveStealOutcome(false, '捕球ミス！二塁セーフ (+0 PTS)');
+          return;
+        }
+
+        showJudgment(
+          `${quality}!`,
+          `${state.pitch.type} ${state.pitch.speedKmh}km/h  (+${pts} PTS)`,
+          colorClass
+        );
+        updateHUD();
+
+        state.phase = 'POST_CATCH';
+        state.postTimer = 0;
+
+        if (state.isStealing && !state.stealResolved) {
+          ui.flickHintBadge.classList.remove('hidden');
+          if (quality === 'GOOD') {
+            ui.stealSubtext.textContent = '今だ！下にフリックして送球！（阻止率 50%）';
+          } else {
+            ui.stealSubtext.textContent = '神速送球チャンス！下にフリック！（阻止率 90%）';
+          }
+        }
+      }
+
+      function triggerThrowToSecond() {
+        if (state.phase !== 'POST_CATCH' || !state.isStealing || state.stealResolved || state.lastCatchQuality === 'BAD') return;
+
+        ui.flickHintBadge.classList.add('hidden');
+        ui.stealBanner.classList.add('hidden');
+        sound.playThrow();
+
+        let outProb = 0;
+        let throwDur = 0.65;
+        if (state.lastCatchQuality === 'EXCELLENT') {
+          outProb = 0.90;
+          throwDur = 0.34;
+        } else if (state.lastCatchQuality === 'GOOD') {
+          outProb = 0.50;
+          throwDur = 0.48;
+        } else {
+          outProb = 0.0;
+          throwDur = 0.72;
+        }
+
+        state.throwResultOut = Math.random() < outProb;
+        state.throwDuration = throwDur;
+        state.throwTimer = 0;
+        state.phase = 'THROWING_2B';
+
+        if (useThree && throwBallMesh) {
+          throwBallMesh.position.set(0, 0.95, 0.2);
+          throwBallMesh.visible = true;
+        } else {
+          fbThrowBall.x = 0;
+          fbThrowBall.y = 0.95;
+          fbThrowBall.z = 0.2;
+          fbThrowBall.visible = true;
+        }
+      }
+
+      function resolveStealOutcome(isOut, customSubText) {
+        if (state.stealResolved) return;
+        state.stealResolved = true;
+        state.isStealing = false;
+        state.hasRunner1B = false;
+        state.phase = 'STEAL_RESULT';
+
+        ui.runnerIndicator.classList.add('hidden');
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+
+        if (useThree) {
+          if (throwBallMesh) throwBallMesh.visible = false;
+          if (runner1BMesh) runner1BMesh.visible = false;
+        } else {
+          fbThrowBall.visible = false;
+          fbRunnerPos.visible = false;
+        }
+
+        const ruledOut = Boolean(isOut);
+        sound.playCall(ruledOut);
+
+        if (ruledOut) {
+          if (!state.stealPointsAwarded) {
+            state.stealPointsAwarded = true;
+            state.stats.caughtStealing += 1;
+            state.stagePoints += CAUGHT_STEALING_POINTS;
+            state.score += CAUGHT_STEALING_POINTS;
+            state.stageScores[state.levelIdx] = state.stagePoints;
+          }
+          updateHUD();
+          showJudgment('OUT!! 盗塁阻止！', customSubText || `二塁アウト！ (+${CAUGHT_STEALING_POINTS} PTS)`, 'text-amber-400');
+        } else {
+          showJudgment('SAFE... 盗塁成功', customSubText || '二塁セーフ (+0 PTS)', 'text-rose-400');
+        }
+
+        clearPendingNextPitchTimer();
+        state.nextPitchTimerId = setTimeout(() => {
+          state.nextPitchTimerId = null;
+          if (state.phase === 'STEAL_RESULT') {
+            prepareNextPitch();
+          }
+        }, 1150);
+      }
+
+      function getGranularTitle(levelIdx, score, clearedAll, csCount) {
+        if (clearedAll) {
+          if (score >= 3200) return '満票殿堂入り・史上最高の神捕手';
+          if (score >= 2950) return '球史に燦然と輝くゴールドグラバー';
+          if (score >= 2700) return '世界一に輝いた鉄壁の司令塔';
+          if (score >= 2450) return 'ワールドシリーズ制覇の立役者';
+          return '海を越えて頂点を極めた侍女房役';
+        }
+
+        if (levelIdx === 0) {
+          if (score >= 600) return 'あと一歩で甲子園の悲運の主将';
+          if (score >= 450) return '地方大会で脚光を浴びた強肩捕手';
+          if (score >= 300) return '夏に散った熱血バッテリーの要';
+          if (score >= 150) return '泥だらけのブルペン捕手';
+          if (score >= 50) return '壁当てから出直しの補欠捕手';
+          return 'ミットを握ったばかりの野球少年';
+        }
+
+        if (levelIdx === 1) {
+          if (score >= 1200) return '一軍昇格目前の精密機械';
+          if (score >= 1050) return 'ファームを制する次世代の正捕手';
+          if (score >= 900) return '二軍の壁に挑む若き女房役';
+          if (score >= 750) return '育成の星から這い上がる男';
+          return 'プロの洗礼を受けたルーキー捕手';
+        }
+
+        if (levelIdx === 2) {
+          if (score >= 1800) return '球界を代表するインサイドワークの鬼';
+          if (score >= 1600) return 'ゴールデングラブ賞常連の扇の要';
+          if (score >= 1400) return 'ペナントを戦い抜く鉄壁の正捕手';
+          if (score >= 1250) return 'ベンチに欠かせない守備職人';
+          return '一軍の舞台に立った新星キャッチャー';
+        }
+
+        if (csCount >= 3 && score >= 2150) {
+          return '全米を震撼させたバズーカ送球の男';
+        }
+        if (score >= 2350) return '殿堂に名を刻む伝説候補';
+        if (score >= 2100) return 'ワールドの強打者を封じる鉄壁';
+        if (score >= 1900) return '海を渡ったサムライキャッチャー';
+        return '世界最高峰に挑んだ侍チャレンジャー';
+      }
+
+      function computeStatGrade(val) {
+        if (val >= 95) return { letter: 'S', cls: 'rank-S' };
+        if (val >= 82) return { letter: 'A', cls: 'rank-A' };
+        if (val >= 70) return { letter: 'B', cls: 'rank-B' };
+        if (val >= 58) return { letter: 'C', cls: 'rank-C' };
+        if (val >= 45) return { letter: 'D', cls: 'rank-D' };
+        return { letter: 'E', cls: 'rank-E' };
+      }
+
+      function drawHexRadarChart(values) {
+        const canvas = ui.radarCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const maxR = Math.min(w, h) * 0.42;
+        const axes = 6;
+
+        for (let ring = 4; ring >= 1; ring--) {
+          const r = (maxR * ring) / 4;
+          ctx.beginPath();
+          for (let i = 0; i < axes; i++) {
+            const ang = -Math.PI / 2 + (i * Math.PI * 2) / axes;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = ring === 4 ? 'rgba(180, 138, 40, 0.14)' : 'rgba(255, 255, 255, 0.03)';
+          ctx.fill();
+          ctx.strokeStyle = ring === 4 ? 'rgba(212, 175, 55, 0.7)' : 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = ring === 4 ? 1.6 : 1;
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < axes; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / axes;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        for (let i = 0; i < axes; i++) {
+          const norm = Math.max(0.25, Math.min(1, values[i] / 100));
+          const r = maxR * norm;
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / axes;
+          const px = cx + Math.cos(ang) * r;
+          const py = cy + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.36)';
+        ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function populateProfileCard(clearedAll) {
+        const attemptNum = getCareerAttemptCount(true);
+        const totalPitches = Math.max(1, state.stats.excellent + state.stats.good + state.stats.bad);
+        const exRate = state.stats.excellent / totalPitches;
+        const catchRate = (state.stats.excellent + state.stats.good) / totalPitches;
+        const csCount = Math.max(0, Math.floor(state.stats.caughtStealing));
+
+        ui.profLifeCount.textContent = `${attemptNum}回目の野球人生`;
+        if (clearedAll) {
+          ui.profClearTag.textContent = 'WORLD CHAMPION';
+          ui.profClearTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950';
+        } else {
+          ui.profClearTag.textContent = `${LEVELS[state.levelIdx].shortName}終了`;
+          ui.profClearTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        }
+
+        const titleStr = getGranularTitle(state.levelIdx, state.score, clearedAll, csCount);
+        ui.resultTitle.textContent = titleStr;
+        ui.profTeamName.textContent = state.teamName;
+
+        ui.statScore.textContent = state.score.toLocaleString();
+        const maxPossible = state.speedMode === 'REAL' ? 2000 : 3500;
+        const ratio = Math.max(0, Math.min(1, state.score / maxPossible));
+        const rankNum = clearedAll && state.score >= (state.speedMode === 'REAL' ? 1400 : 3200)
+          ? 1
+          : Math.max(1, Math.min(49980, Math.round(50000 * Math.pow(1 - ratio, 2.35) + 1)));
+        ui.profRankNum.textContent = rankNum.toLocaleString();
+
+        const sCatch = Math.min(100, Math.round(45 + exRate * 42 + state.levelIdx * 4));
+        const sBlock = Math.min(100, Math.round(42 + catchRate * 44 + state.levelIdx * 4));
+        const sArm = Math.min(100, Math.round(52 + csCount * 15 + state.levelIdx * 5));
+        const sEye = Math.min(100, Math.round(44 + exRate * 38 + state.levelIdx * 5));
+        const sAgi = Math.min(100, Math.round(46 + catchRate * 36 + csCount * 5 + state.levelIdx * 4));
+        const sMen = Math.min(100, Math.round(48 + (clearedAll ? 25 : state.levelIdx * 10) + exRate * 22));
+
+        const statEntries = [
+          { gId: 'r-catch-grade', vId: 'r-catch-val', val: sCatch },
+          { gId: 'r-block-grade', vId: 'r-block-val', val: sBlock },
+          { gId: 'r-arm-grade', vId: 'r-arm-val', val: sArm },
+          { gId: 'r-eye-grade', vId: 'r-eye-val', val: sEye },
+          { gId: 'r-agi-grade', vId: 'r-agi-val', val: sAgi },
+          { gId: 'r-men-grade', vId: 'r-men-val', val: sMen }
+        ];
+        statEntries.forEach((item) => {
+          const g = computeStatGrade(item.val);
+          const gEl = document.getElementById(item.gId);
+          const vEl = document.getElementById(item.vId);
+          if (gEl) {
+            gEl.textContent = g.letter;
+            gEl.className = `font-sport text-sm font-black mr-1 ${g.cls}`;
+          }
+          if (vEl) vEl.textContent = String(item.val);
+        });
+
+        drawHexRadarChart([sCatch, sBlock, sArm, sEye, sAgi, sMen]);
+
+        const q0 = getStageQuota(0);
+        const hsPts = state.stageScores[0] !== null ? state.stageScores[0] : state.stagePoints;
+        if (state.levelIdx === 0) {
+          ui.chronHsDesc.textContent = `予選敗退 (${hsPts} / ${q0} Pt)`;
+          ui.chronHsDesc.className = 'text-slate-200 font-bold truncate';
+          ui.chronHsRole.textContent = '主将・捕手';
+        } else {
+          ui.chronHsDesc.textContent = `${state.draftRankText || 'ドラフト指名'} (${hsPts} Pt)`;
+          ui.chronHsDesc.className = 'text-amber-200 font-bold truncate';
+          ui.chronHsRole.textContent = '正捕手';
+        }
+
+        if (state.levelIdx >= 1) {
+          const q1 = getStageQuota(1);
+          const fPts = state.stageScores[1] !== null ? state.stageScores[1] : state.stagePoints;
+          const teamShort = state.jblTeamName || state.teamName;
+          if (state.levelIdx === 1) {
+            ui.chronFarmDesc.textContent = `${teamShort} 二軍終了 (${fPts} / ${q1} Pt)`;
+            ui.chronFarmDesc.className = 'text-slate-200 font-bold truncate';
+            ui.chronFarmRole.textContent = '二軍正捕手';
+          } else {
+            ui.chronFarmDesc.textContent = `${teamShort} 一軍昇格突破 (${fPts} Pt)`;
+            ui.chronFarmDesc.className = 'text-emerald-300 font-bold truncate';
+            ui.chronFarmRole.textContent = '昇格決定';
+          }
+        } else {
+          ui.chronFarmDesc.textContent = '未到達';
+          ui.chronFarmDesc.className = 'text-slate-500 font-bold truncate';
+          ui.chronFarmRole.textContent = '-';
+        }
+
+        if (state.levelIdx >= 2) {
+          const q2 = getStageQuota(2);
+          const nPts = state.stageScores[2] !== null ? state.stageScores[2] : state.stagePoints;
+          const teamShort = state.jblTeamName || state.teamName;
+          if (state.levelIdx === 2) {
+            ui.chronNpbDesc.textContent = `${teamShort} 一軍終了 (${nPts} / ${q2} Pt)`;
+            ui.chronNpbDesc.className = 'text-slate-200 font-bold truncate';
+            ui.chronNpbRole.textContent = '一軍捕手';
+          } else {
+            ui.chronNpbDesc.textContent = `${teamShort} 活躍・WBLオファー獲得 (${nPts} Pt)`;
+            ui.chronNpbDesc.className = 'text-sky-300 font-bold truncate';
+            ui.chronNpbRole.textContent = '扇の要';
+          }
+        } else {
+          ui.chronNpbDesc.textContent = '未到達';
+          ui.chronNpbDesc.className = 'text-slate-500 font-bold truncate';
+          ui.chronNpbRole.textContent = '-';
+        }
+
+        if (state.levelIdx >= 3) {
+          const q3 = getStageQuota(3);
+          const mPts = state.stageScores[3] !== null ? state.stageScores[3] : state.stagePoints;
+          const wblTeam = state.wblTeamName || state.teamName;
+          if (clearedAll) {
+            ui.chronMlbDesc.textContent = `${wblTeam} 世界一達成！ (${mPts} Pt)`;
+            ui.chronMlbDesc.className = 'text-amber-300 font-bold truncate';
+            ui.chronMlbRole.textContent = 'MVP級';
+          } else {
+            ui.chronMlbDesc.textContent = `${wblTeam} 挑戦終了 (${mPts} / ${q3} Pt)`;
+            ui.chronMlbDesc.className = 'text-slate-200 font-bold truncate';
+            ui.chronMlbRole.textContent = 'WBL捕手';
+          }
+        } else {
+          ui.chronMlbDesc.textContent = '未到達';
+          ui.chronMlbDesc.className = 'text-slate-500 font-bold truncate';
+          ui.chronMlbRole.textContent = '-';
+        }
+
+        ui.statEx.textContent = String(state.stats.excellent);
+        ui.statGd.textContent = String(state.stats.good);
+        ui.statCs.textContent = String(csCount);
+      }
+
+      function triggerGameOver(clearedAll) {
+        clearPendingNextPitchTimer();
+        state.phase = 'GAMEOVER';
+        state.isStealing = false;
+        state.hasRunner1B = false;
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+
+        populateProfileCard(clearedAll);
+        ui.gameoverOverlay.classList.remove('hidden');
+      }
+
+      /**
+       * =========================================================================
+       * 7. GLOBAL BUTTON HANDLERS
+       * =========================================================================
+       */
+      function hideAllOverlays() {
+        ['start-overlay', 'selection-overlay', 'practice-overlay', 'gameover-overlay', 'levelup-banner', 'steal-banner', 'flick-hint-badge', 'judgment-popup'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+
+      function syncPracticeChipUI() {
+        document.querySelectorAll('.prac-speed-btn').forEach((btn) => {
+          if (btn.getAttribute('data-prac-speed') === state.practiceSpeedMode) btn.classList.add('chip-active');
+          else btn.classList.remove('chip-active');
+        });
+        document.querySelectorAll('.prac-hand-btn').forEach((btn) => {
+          if (btn.getAttribute('data-prac-hand') === state.practiceHand) btn.classList.add('chip-active');
+          else btn.classList.remove('chip-active');
+        });
+        document.querySelectorAll('.prac-form-btn').forEach((btn) => {
+          if (btn.getAttribute('data-prac-form') === state.practiceForm) btn.classList.add('chip-active');
+          else btn.classList.remove('chip-active');
+        });
+      }
+
+      function startSession(mode, startLevelIdx, speedMode = 'STANDARD') {
+        sound.init();
+        clearPendingNextPitchTimer();
+        const safeLevel = Math.max(0, Math.min(3, Number(startLevelIdx) || 0));
+        const normalizedMode = mode === 'PRACTICE' ? 'PRACTICE' : 'MATCH';
+        const normalizedSpeed = speedMode === 'REAL' ? 'REAL' : 'STANDARD';
+
+        state.mode = normalizedMode;
+        state.speedMode = normalizedSpeed;
+        if (normalizedMode === 'PRACTICE') {
+          state.practiceStartLevelIdx = safeLevel;
+        }
+        state.lastPlayedConfig = {
+          mode: normalizedMode,
+          startLevelIdx: safeLevel,
+          speedMode: normalizedSpeed,
+          practiceSpeedMode: state.practiceSpeedMode,
+          practiceHand: state.practiceHand,
+          practiceForm: state.practiceForm
+        };
+
+        state.levelIdx = safeLevel;
+        state.pitchesInLevel = 0;
+        state.stealsInLevel = 0;
+        state.stagePoints = 0;
+        state.stageScores = [null, null, null, null];
+        state.jblTeamName = '';
+        state.wblTeamName = '';
+        state.score = 0;
+        state.teamName = DEFAULT_HS_TEAM;
+        state.draftRankText = '';
+        state.wblContractText = '';
+        state.stats = { excellent: 0, good: 0, bad: 0, caughtStealing: 0 };
+        state.mittNorm = { x: 0, y: 0 };
+        state.isStealing = false;
+        state.hasRunner1B = false;
+        state.stealProgress = 0;
+        state.stealResolved = false;
+        state.stealPointsAwarded = false;
+        state.pitch = null;
+
+        applyStadiumTheme(safeLevel);
+        assignNewPitcher(true);
+        hideAllOverlays();
+        updateMittVisuals();
+        updateHUD();
+        beginWindup();
+      }
+
+      window.handleStartClick = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        startSession('MATCH', 0, 'STANDARD');
+      };
+
+      window.handleStartRealSpeedClick = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        startSession('MATCH', 0, 'REAL');
+      };
+
+      window.handleRestartClick = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const cfg = state.lastPlayedConfig || {};
+        const replayMode = cfg.mode === 'PRACTICE' ? 'PRACTICE' : 'MATCH';
+        if (replayMode === 'PRACTICE') {
+          state.practiceSpeedMode = cfg.practiceSpeedMode === 'REAL' ? 'REAL' : 'STANDARD';
+          state.practiceHand = cfg.practiceHand || 'RANDOM';
+          state.practiceForm = cfg.practiceForm || 'RANDOM';
+          syncPracticeChipUI();
+          const pracLvl = Math.max(0, Math.min(3, Number(cfg.startLevelIdx ?? state.practiceStartLevelIdx) || 0));
+          startSession('PRACTICE', pracLvl, state.practiceSpeedMode);
+        } else {
+          const replaySpeed = cfg.speedMode === 'REAL' ? 'REAL' : 'STANDARD';
+          startSession('MATCH', 0, replaySpeed);
+        }
+      };
+
+      window.handleOpenPracticeMenu = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        clearPendingNextPitchTimer();
+        state.phase = 'IDLE';
+        state.pitch = null;
+        state.isStealing = false;
+        state.hasRunner1B = false;
+        state.stealResolved = true;
+        syncPracticeChipUI();
+        hideAllOverlays();
+        ui.practiceExitBtn.classList.add('hidden');
+        ui.runnerIndicator.classList.add('hidden');
+        ui.practiceOverlay.classList.remove('hidden');
+      };
+
+      window.selectPracticeHand = function (hand, e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        state.practiceHand = hand;
+        syncPracticeChipUI();
+      };
+
+      window.selectPracticeSpeed = function (speedMode, e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        state.practiceSpeedMode = speedMode === 'REAL' ? 'REAL' : 'STANDARD';
+        syncPracticeChipUI();
+      };
+
+      window.selectPracticeForm = function (formKey, e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        state.practiceForm = formKey;
+        syncPracticeChipUI();
+      };
+
+      window.handleStartPracticeLevel = function (lvlIdx, e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        startSession('PRACTICE', lvlIdx, state.practiceSpeedMode);
+      };
+
+      window.handleBackToTitle = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        clearPendingNextPitchTimer();
+        state.phase = 'IDLE';
+        state.mode = 'MATCH';
+        state.speedMode = 'STANDARD';
+        state.pitch = null;
+        state.isStealing = false;
+        state.hasRunner1B = false;
+        state.stealResolved = true;
+        applyStadiumTheme(0);
+        hideAllOverlays();
+        ui.practiceExitBtn.classList.add('hidden');
+        ui.runnerIndicator.classList.add('hidden');
+        ui.startOverlay.classList.remove('hidden');
+      };
+
+      /**
+       * =========================================================================
+       * 8. TOUCH / MOUSE STRIKE ZONE CONTROLLER & DOWNWARD FLICK GESTURE
+       * =========================================================================
+       */
+      let isDragging = false;
+      let dragStartPos = { x: 0, y: 0 };
+      let dragStartTime = 0;
+
+      function updateMittVisuals() {
+        const pctX = 50 + state.mittNorm.x * 50;
+        const pctY = 50 - state.mittNorm.y * 50;
+        ui.padCursor.style.left = `${pctX}%`;
+        ui.padCursor.style.top = `${pctY}%`;
+
+        if (ui.monPosX) {
+          const sx = state.mittNorm.x >= 0 ? '+' : '';
+          ui.monPosX.textContent = `${sx}${state.mittNorm.x.toFixed(2)}`;
+        }
+        if (ui.monPosY) {
+          const sy = state.mittNorm.y >= 0 ? '+' : '';
+          ui.monPosY.textContent = `${sy}${state.mittNorm.y.toFixed(2)}`;
+        }
+
+        if (useThree && mittGroup) {
+          const wx = state.mittNorm.x * (SZ.width * 0.5);
+          const wy = SZ.centerY + state.mittNorm.y * (SZ.height * 0.5);
+          mittGroup.position.set(wx, wy, SZ.catchZ);
+        }
+      }
+
+      function mapPointerToPad(clientX, clientY) {
+        const zoneEl = document.getElementById('pad-strike-zone');
+        const rect = zoneEl.getBoundingClientRect();
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+        state.mittNorm.x = Math.max(-1.25, Math.min(1.25, nx));
+        state.mittNorm.y = Math.max(-1.25, Math.min(1.25, ny));
+        updateMittVisuals();
+      }
+
+      ui.controlPad.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragStartPos = { x: e.clientX, y: e.clientY };
+        dragStartTime = performance.now();
+        mapPointerToPad(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        mapPointerToPad(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const dy = e.clientY - dragStartPos.y;
+        const dt = performance.now() - dragStartTime;
+        if (dy > 42 && dt < 420 && state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
+          triggerThrowToSecond();
+        }
+      });
+
+      ui.controlPad.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          isDragging = true;
+          dragStartPos = { x: t.clientX, y: t.clientY };
+          dragStartTime = performance.now();
+          mapPointerToPad(t.clientX, t.clientY);
+        }
+      }, { passive: true });
+
+      ui.controlPad.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length === 0) return;
+        const t = e.touches[0];
+        mapPointerToPad(t.clientX, t.clientY);
+      }, { passive: true });
+
+      ui.controlPad.addEventListener('touchend', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const t = e.changedTouches[0];
+        if (t) {
+          const dy = t.clientY - dragStartPos.y;
+          const dt = performance.now() - dragStartTime;
+          if (dy > 42 && dt < 420 && state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
+            triggerThrowToSecond();
+          }
+        }
+      }, { passive: true });
+
+      /**
+       * =========================================================================
+       * 9. MAIN ANIMATION LOOP & BOOTSTRAP
+       * =========================================================================
+       */
+      let lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const flightMult = getFlightTimeMultiplier();
+        const windupDur = state.speedMode === 'REAL' ? 0.78 : 1.15;
+        const postCatchDur = state.speedMode === 'REAL' ? 0.85 : 1.10;
+        const stealRatePerSec = (dt / flightMult) * 0.34;
+
+        if (catchMarkerTimer > 0) {
+          catchMarkerTimer -= dt;
+          if (catchMarkerTimer <= 0) {
+            if (useThree && catchMarkerMesh) catchMarkerMesh.visible = false;
+            else fbCatchMarker.visible = false;
+          }
+        }
+
+        if (state.phase === 'IDLE' || state.phase === 'DRAFT_SELECT' || state.phase === 'MLB_OFFER_SELECT' || state.phase === 'GAMEOVER') {
+          if (useThree && baseballMesh) baseballMesh.visible = false;
+          else fbBall.visible = false;
+        } else if (state.phase === 'WINDUP') {
+          state.windupTimer += dt;
+          const p = Math.min(1, state.windupTimer / windupDur);
+          applyPitcherAnimation(p);
+          if (p >= 1) {
+            releasePitch();
+          }
+        } else if (state.phase === 'PITCHING' && state.pitch) {
+          state.pitch.elapsed += dt;
+          const t = Math.min(1, state.pitch.elapsed / state.pitch.duration);
+
+          const pos = t >= 1 ? state.pitch.finalPos : computeBallPositionAtT(state.pitch, t);
+          const curX = pos.x;
+          const curY = pos.y;
+          const curZ = pos.z;
+
+          if (useThree && baseballMesh) {
+            baseballMesh.position.set(curX, curY, curZ);
+            baseballMesh.rotateOnWorldAxis(state.pitch.spinAxis, state.pitch.angularVel * dt);
+            ballShadowMesh.position.set(curX, 0.02, curZ);
+
+            state.pitch.trailPoints.push(new THREE.Vector3(curX, curY, curZ));
+            if (state.pitch.trailPoints.length > 12) state.pitch.trailPoints.shift();
+            trailLine.geometry.setFromPoints(state.pitch.trailPoints);
+
+            if (t > 0.78 && batterRig) {
+              const st = (t - 0.78) / 0.22;
+              batterRig.pelvis.rotation.y = -st * 0.85;
+              batterRig.chest.rotation.y = -st * 0.95;
+              batterRig.rightArm.elbow.rotation.set(-1.45 + st * 1.15, 0, 0);
+              batterRig.leftArm.elbow.rotation.set(-1.10 + st * 0.85, 0, 0);
+            }
+          } else {
+            fbBall.x = curX;
+            fbBall.y = curY;
+            fbBall.z = curZ;
+            fbBall.rotX += state.pitch.spinAxis[0] * state.pitch.angularVel * dt;
+            fbBall.rotY += state.pitch.spinAxis[1] * state.pitch.angularVel * dt;
+            fbBall.rotZ += state.pitch.spinAxis[2] * state.pitch.angularVel * dt;
+
+            fbTrail.push({ x: curX, y: curY, z: curZ });
+            if (fbTrail.length > 12) fbTrail.shift();
+            if (t > 0.78) fbBatterSwing = (t - 0.78) / 0.22;
+          }
+
+          if (state.isStealing && !state.stealResolved) {
+            state.stealProgress += stealRatePerSec;
+            updateRunnerPosition(state.stealProgress);
+          }
+
+          if (t >= 1) {
+            evaluateCatch();
+          }
+        } else if (state.phase === 'POST_CATCH') {
+          state.postTimer += dt;
+          resetPitcherPose();
+          if (useThree && batterRig) {
+            batterRig.pelvis.rotation.y = 0;
+            batterRig.chest.rotation.y = 0;
+            batterRig.rightArm.elbow.rotation.set(-1.45, 0, 0);
+            batterRig.leftArm.elbow.rotation.set(-1.10, 0, 0);
+          } else {
+            fbBatterSwing = 0;
+          }
+
+          if (state.isStealing && !state.stealResolved) {
+            state.stealProgress += stealRatePerSec;
+            updateRunnerPosition(state.stealProgress);
+            if (state.stealProgress >= 1.0) {
+              resolveStealOutcome(false);
+            }
+          } else if (!state.isStealing && state.postTimer >= postCatchDur) {
+            prepareNextPitch();
+          }
+        } else if (state.phase === 'THROWING_2B' && !state.stealResolved) {
+          state.throwTimer += dt;
+          const p = Math.min(1, state.throwTimer / state.throwDuration);
+
+          const tx = 0;
+          const ty = 0.95 + Math.sin(p * Math.PI) * 1.15 - p * 0.35;
+          const tz = 0.2 + (-38.6 - 0.2) * p;
+
+          if (useThree && throwBallMesh) {
+            throwBallMesh.position.set(tx, ty, tz);
+          } else {
+            fbThrowBall.x = tx;
+            fbThrowBall.y = ty;
+            fbThrowBall.z = tz;
+          }
+
+          state.stealProgress = Math.min(1.0, state.stealProgress + stealRatePerSec);
+          updateRunnerPosition(state.stealProgress);
+
+          if (p >= 1) {
+            resolveStealOutcome(state.throwResultOut);
+          }
+        }
+
+        if (useThree && renderer && scene && camera) {
+          renderer.render(scene, camera);
+        } else {
+          renderFallback3D();
+        }
+      }
+
+      function handleResize() {
+        const w = ui.viewport.clientWidth || window.innerWidth;
+        const h = ui.viewport.clientHeight || Math.floor(window.innerHeight * 0.66);
+        if (useThree && camera && renderer) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        } else if (ui.canvas) {
+          ui.canvas.width = w;
+          ui.canvas.height = h;
+        }
+      }
+
+      window.addEventListener('resize', handleResize);
+
+      initScene();
+      updateHUD();
+      updateMittVisuals();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
