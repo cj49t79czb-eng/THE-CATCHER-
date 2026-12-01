@@ -1,18 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>  
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://cj49t79czb-eng.github.io/THE-CATCHER-/">
-  <meta property="og:title" content="THE CATCHER - 野球ゲーム">
-  <meta property="og:description" content="キャッチャーになってボールをキャッチしよう！THE CATCHERをプレイしよう！">
-  <meta property="og:image" content="https://cj49t79czb-eng.github.io/THE-CATCHER-/og-image.JPG">
-  <meta property="og:image:alt" content="THE CATCHER 野球ゲーム">
-
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="THE CATCHER - 野球ゲーム">
-  <meta name="twitter:description" content="キャッチャーになってボールをキャッチしよう！">
-  <meta name="twitter:image" content="https://cj49t79czb-eng.github.io/THE-CATCHER-/og-image.JPG">
-
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>THE CATCHER</title>
@@ -477,7 +465,7 @@
           <span class="text-[10px] font-bold text-amber-300 shrink-0">選手名:</span>
           <input id="player-nickname-input" type="text" maxlength="14" placeholder="自動タグ付与 (例: 侍キャッチャー)" class="bg-transparent text-xs font-bold text-white focus:outline-none w-full min-w-0 placeholder:text-slate-500" oninput="window.handleNicknameChange(this.value)" />
           <button type="button" onclick="window.handleOpenRanking('ALL', event)" class="action-btn shrink-0 text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/50 transition whitespace-nowrap">
-            🏆 ランキング
+            🏆 ランキング <span id="start-rank-count-badge" class="font-mono-tech text-[9px] text-emerald-300"></span>
           </button>
         </div>
 
@@ -802,16 +790,19 @@
         <div class="w-full max-w-xl bg-slate-900/95 border-2 border-amber-400/60 rounded-2xl p-3 sm:p-4 text-left shadow-2xl my-auto">
           <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-[10px] font-mono-tech font-bold text-amber-300">LIVE GLOBAL SCOREBOARD // 実在プレイヤー限定ランキング</span>
                 <span id="ranking-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
                   <span id="ranking-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot"></span>
-                  <span id="ranking-sync-label">リアルタイム共有中</span>
+                  <span id="ranking-sync-label">リアルタイム同期中</span>
                 </span>
               </div>
               <h2 class="text-lg sm:text-2xl font-black text-white leading-tight mt-0.5">🏆 リアルタイムランキング</h2>
             </div>
             <div class="flex items-center gap-1.5">
+              <button type="button" onclick="window.handleManualRefreshRanking(event)" class="action-btn px-2.5 py-1 rounded-full bg-sky-900/80 hover:bg-sky-800 border border-sky-500/50 text-[11px] font-black text-sky-200 transition">
+                ↻ 更新
+              </button>
               <button type="button" onclick="window.handleShareToTwitter(event)" class="action-btn px-2.5 py-1 rounded-full bg-slate-950 hover:bg-slate-800 border border-slate-600 text-[11px] font-black text-white transition inline-flex items-center gap-1">
                 <span>𝕏</span><span>共有</span>
               </button>
@@ -932,29 +923,39 @@
   <!-- Three.js Loader with Fallback -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
-  <!-- Real-Time Cloud Scoreboard Synchronization (Firebase Firestore + Zero-Config Global Public Sync) -->
+  <!-- Real-Time Cloud Scoreboard Synchronization (Firebase Firestore Primary + Multi-Cloud Fallback) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const PUBLIC_REST_ENDPOINT = "https://kvdb.io/A9x7kP3mQ8vL2nR6wT4yB1/the_catcher_global_rankings_v1";
+    const PUBLIC_REST_ENDPOINTS = [
+      "https://api.jsonstorage.net/v1/json/00000000-0000-0000-0000-000000000000/the-catcher-live-v2",
+      "https://kvdb.io/A9x7kP3mQ8vL2nR6wT4yB1/the_catcher_global_rankings_v2"
+    ];
+
     let firestoreDb = null;
     let firestoreAuth = null;
     let firestoreColRef = null;
     let pollIntervalId = null;
 
-    function normalizeRecord(raw, currentUid) {
+    function normalizeRecord(raw, currentUid, clientPlayerId) {
       if (!raw || typeof raw !== "object") return null;
       const score = Number(raw.score);
       if (!Number.isFinite(score) || score < 0) return null;
       const id = String(raw.id || raw.sessionId || "");
       if (!id) return null;
-      const ownerId = String(raw.uid || raw.playerId || "");
+      const ownerUid = String(raw.uid || "");
+      const ownerClient = String(raw.clientPlayerId || raw.playerId || ownerUid);
+      const isMine = Boolean(
+        (currentUid && ownerUid && ownerUid === currentUid) ||
+        (clientPlayerId && ownerClient && ownerClient === clientPlayerId)
+      );
       return {
         id,
         sessionId: String(raw.sessionId || id),
-        uid: ownerId,
+        uid: ownerUid || ownerClient,
+        clientPlayerId: ownerClient,
         name: String(raw.name || "名無しの捕手").slice(0, 14),
         team: String(raw.team || "星稜ヶ丘学園").slice(0, 24),
         score: Math.round(score),
@@ -962,56 +963,64 @@
         speedMode: raw.speedMode === "REAL" ? "REAL" : "STANDARD",
         cs: Math.max(0, Math.round(Number(raw.cs) || 0)),
         updatedAtMs: Number(raw.updatedAtMs) || Date.now(),
-        isUser: Boolean(currentUid && ownerId && ownerId === currentUid)
+        isUser: isMine
       };
     }
 
-    async function fetchPublicRestBoard(currentUid) {
-      try {
-        const res = await fetch(PUBLIC_REST_ENDPOINT + "?t=" + Date.now(), {
-          method: "GET",
-          headers: { "Accept": "application/json" },
-          cache: "no-store"
-        });
-        if (!res.ok) {
-          if (res.status === 404) return [];
-          return null;
-        }
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : (Array.isArray(data?.entries) ? data.entries : []);
-        const cleaned = [];
-        for (const item of rawList) {
-          const norm = normalizeRecord(item, currentUid);
-          if (norm) cleaned.push(norm);
-        }
-        return cleaned;
-      } catch (_) {
-        return null;
+    async function fetchPublicRestBoard(currentUid, clientPlayerId) {
+      for (const endpoint of PUBLIC_REST_ENDPOINTS) {
+        try {
+          const res = await fetch(endpoint + "?t=" + Date.now(), {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+          });
+          if (!res.ok) {
+            if (res.status === 404) return [];
+            continue;
+          }
+          const data = await res.json();
+          const rawList = Array.isArray(data) ? data : (Array.isArray(data?.entries) ? data.entries : []);
+          const cleaned = [];
+          for (const item of rawList) {
+            const norm = normalizeRecord(item, currentUid, clientPlayerId);
+            if (norm) cleaned.push(norm);
+          }
+          return cleaned;
+        } catch (_) {}
       }
+      return null;
     }
 
-    async function pushToPublicRestBoard(entry, currentUid) {
-      try {
-        const existing = (await fetchPublicRestBoard(currentUid)) || [];
-        const map = new Map();
-        existing.forEach((item) => map.set(item.id, item));
-        map.set(entry.id, { ...entry, uid: currentUid });
-        const sorted = Array.from(map.values())
-          .sort((a, b) => (b.score - a.score) || ((b.updatedAtMs || 0) - (a.updatedAtMs || 0)))
-          .slice(0, 150)
-          .map(({ isUser, ...rest }) => rest);
+    async function pushToPublicRestBoard(entry, currentUid, clientPlayerId) {
+      const existing = (await fetchPublicRestBoard(currentUid, clientPlayerId)) || [];
+      const map = new Map();
+      existing.forEach((item) => map.set(item.id, item));
+      map.set(entry.id, { ...entry, uid: currentUid || clientPlayerId, clientPlayerId });
+      const sorted = Array.from(map.values())
+        .sort((a, b) => (b.score - a.score) || ((b.updatedAtMs || 0) - (a.updatedAtMs || 0)))
+        .slice(0, 200)
+        .map(({ isUser, ...rest }) => rest);
 
-        const res = await fetch(PUBLIC_REST_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entries: sorted, updatedAt: Date.now() })
-        });
-        if (res.ok && window.RealtimeRankingBridge) {
-          const hydrated = sorted.map((r) => ({ ...r, isUser: Boolean(currentUid && r.uid === currentUid) }));
-          window.RealtimeRankingBridge.onRemoteSnapshot(hydrated, true);
-          window.RealtimeRankingBridge.onSyncSuccess(true);
-        }
-      } catch (_) {}
+      for (const endpoint of PUBLIC_REST_ENDPOINTS) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ entries: sorted, updatedAt: Date.now() })
+          });
+          if (res.ok && window.RealtimeRankingBridge) {
+            const hydrated = sorted.map((r) => ({
+              ...r,
+              isUser: Boolean((currentUid && r.uid === currentUid) || (clientPlayerId && r.clientPlayerId === clientPlayerId))
+            }));
+            window.RealtimeRankingBridge.onRemoteSnapshot(hydrated, true, "クラウドリアルタイム同期中");
+            window.RealtimeRankingBridge.onSyncSuccess(true, "クラウドリアルタイム同期済み");
+            return true;
+          }
+        } catch (_) {}
+      }
+      return false;
     }
 
     async function initRealtimeRankingSync() {
@@ -1032,7 +1041,7 @@
 
       if (firebaseCfg && firebaseCfg.apiKey) {
         try {
-          const appId = typeof __app_id !== "undefined" ? __app_id : "the-catcher-live";
+          const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
           const app = initializeApp(firebaseCfg);
           firestoreAuth = getAuth(app);
           firestoreDb = getFirestore(app);
@@ -1043,23 +1052,57 @@
             await signInAnonymously(firestoreAuth);
           }
 
-          const uid = firestoreAuth.currentUser?.uid || clientPlayerId;
+          const user = firestoreAuth.currentUser;
+          const uid = user?.uid || clientPlayerId;
           firestoreColRef = collection(firestoreDb, "artifacts", appId, "public", "data", "catcher_realtime_rankings");
 
+          // Upload any locally cached runs that haven't synced yet
+          const existingLocal = bridge.getUserEntries ? bridge.getUserEntries() : [];
+          if (user && existingLocal.length > 0) {
+            for (const localRun of existingLocal.slice(-10)) {
+              try {
+                await setDoc(doc(firestoreColRef, localRun.id), {
+                  id: localRun.id,
+                  sessionId: localRun.sessionId || localRun.id,
+                  uid,
+                  clientPlayerId,
+                  name: localRun.name,
+                  team: localRun.team,
+                  score: localRun.score,
+                  stageLabel: localRun.stageLabel,
+                  speedMode: localRun.speedMode,
+                  cs: localRun.cs,
+                  updatedAtMs: localRun.updatedAtMs || Date.now()
+                }, { merge: true });
+              } catch (_) {}
+            }
+          }
+
+          const handleFirestoreDocs = (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const norm = normalizeRecord({ id: docSnap.id, ...docSnap.data() }, uid, clientPlayerId);
+              if (norm) list.push(norm);
+            });
+            bridge.onRemoteSnapshot(list, true, "Firebase リアルタイム同期中");
+          };
+
+          // Real-time listener for all players' scores across all sessions
           onSnapshot(
             firestoreColRef,
-            (snapshot) => {
-              const list = [];
-              snapshot.forEach((docSnap) => {
-                const norm = normalizeRecord({ id: docSnap.id, ...docSnap.data() }, uid);
-                if (norm) list.push(norm);
-              });
-              bridge.onRemoteSnapshot(list, true);
-            },
-            () => {
-              bridge.onRemoteError("リアルタイム同期待機中");
+            handleFirestoreDocs,
+            (err) => {
+              bridge.onRemoteError("接続再試行中 (" + (err?.code || "sync") + ")");
             }
           );
+
+          bridge.forceRefresh = async () => {
+            if (!firestoreAuth.currentUser || !firestoreColRef) return;
+            try {
+              const snap = await getDocs(firestoreColRef);
+              handleFirestoreDocs(snap);
+            } catch (_) {}
+          };
 
           bridge.publishScore = async (entry) => {
             if (!firestoreAuth.currentUser || !firestoreColRef) return;
@@ -1069,6 +1112,7 @@
                 id: entry.id,
                 sessionId: entry.sessionId || entry.id,
                 uid: firestoreAuth.currentUser.uid,
+                clientPlayerId,
                 name: entry.name,
                 team: entry.team,
                 score: entry.score,
@@ -1078,7 +1122,7 @@
                 updatedAtMs: entry.updatedAtMs || Date.now()
               };
               await setDoc(docRef, payload, { merge: true });
-              bridge.onSyncSuccess(true);
+              bridge.onSyncSuccess(true, "Firebase リアルタイム同期済み");
             } catch (_) {
               bridge.onRemoteError("送信再試行中...");
             }
@@ -1097,28 +1141,30 @@
         } catch (_) {}
       }
 
-      // Zero-Config Public Global Cloud Sync for Twitter/X & Static Web Hosting
+      // Fallback Public Cloud Sync when exported outside Firebase environment
       const syncFromPublicCloud = async () => {
-        const items = await fetchPublicRestBoard(clientPlayerId);
+        const items = await fetchPublicRestBoard(null, clientPlayerId);
         if (items !== null) {
-          bridge.onRemoteSnapshot(items, true);
+          bridge.onRemoteSnapshot(items, true, "クラウドリアルタイム同期中");
         } else {
-          bridge.onRemoteError("オフライン保存モード");
+          bridge.onRemoteError("ローカル保存モード");
         }
       };
 
       await syncFromPublicCloud();
-      pollIntervalId = setInterval(syncFromPublicCloud, 8000);
+      pollIntervalId = setInterval(syncFromPublicCloud, 6000);
+
+      bridge.forceRefresh = syncFromPublicCloud;
 
       bridge.publishScore = async (entry) => {
-        await pushToPublicRestBoard(entry, clientPlayerId);
+        await pushToPublicRestBoard(entry, null, clientPlayerId);
       };
 
       bridge.updateNickname = async (newName) => {
         const userEntries = bridge.getUserEntries ? bridge.getUserEntries() : [];
         if (userEntries.length === 0) return;
         const latest = userEntries[userEntries.length - 1];
-        await pushToPublicRestBoard({ ...latest, name: newName, updatedAtMs: Date.now() }, clientPlayerId);
+        await pushToPublicRestBoard({ ...latest, name: newName, updatedAtMs: Date.now() }, null, clientPlayerId);
       };
     }
 
@@ -1648,6 +1694,7 @@
         viewport: document.getElementById('viewport-wrapper'),
         canvas: document.getElementById('game-canvas'),
         startLivePill: document.getElementById('start-live-pill'),
+        startRankCountBadge: document.getElementById('start-rank-count-badge'),
         modeBadge: document.getElementById('hud-mode-badge'),
         realSpeedBadge: document.getElementById('hud-realspeed-badge'),
         levelBadge: document.getElementById('hud-level-badge'),
@@ -1727,7 +1774,30 @@
         flickHintBadge: document.getElementById('flick-hint-badge')
       };
 
+      function getCombinedRankingList() {
+        const mergedMap = new Map();
+        remoteEntries.forEach((item) => {
+          mergedMap.set(item.id, { ...item });
+        });
+        localUserEntries.forEach((item) => {
+          const existing = mergedMap.get(item.id);
+          mergedMap.set(item.id, {
+            ...(existing || {}),
+            ...item,
+            isUser: true
+          });
+        });
+        return Array.from(mergedMap.values()).sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
+        });
+      }
+
       function updateSyncStatusUI() {
+        const totalRecords = getCombinedRankingList().length;
+        if (ui.startRankCountBadge) {
+          ui.startRankCountBadge.textContent = totalRecords > 0 ? `(${totalRecords}件)` : '';
+        }
         if (ui.rankingSyncLabel) {
           ui.rankingSyncLabel.textContent = syncStatusText;
         }
@@ -1746,25 +1816,6 @@
             ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot"></span><span>LIVE GLOBAL</span>'
             : '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>LIVE SYNC</span>';
         }
-      }
-
-      function getCombinedRankingList() {
-        const mergedMap = new Map();
-        remoteEntries.forEach((item) => {
-          mergedMap.set(item.id, { ...item });
-        });
-        localUserEntries.forEach((item) => {
-          const existing = mergedMap.get(item.id);
-          mergedMap.set(item.id, {
-            ...(existing || {}),
-            ...item,
-            isUser: true
-          });
-        });
-        return Array.from(mergedMap.values()).sort((a, b) => {
-          if (b.score !== a.score) return b.score - a.score;
-          return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
-        });
       }
 
       function computeSelfRankMetrics(filterKey = 'ALL') {
@@ -1828,12 +1879,13 @@
       window.RealtimeRankingBridge = {
         publishScore: null,
         updateNickname: null,
+        forceRefresh: null,
         getClientPlayerId: () => clientPlayerId,
         getUserEntries: () => localUserEntries.slice(),
-        onRemoteSnapshot: (items, live) => {
+        onRemoteSnapshot: (items, live, labelText) => {
           remoteEntries = Array.isArray(items) ? items : [];
           syncIsLive = Boolean(live);
-          syncStatusText = 'リアルタイム共有中';
+          syncStatusText = labelText || 'リアルタイム共有中';
           updateSyncStatusUI();
           if (ui.rankingModal && !ui.rankingModal.classList.contains('hidden')) {
             renderRankingBoard();
@@ -1842,9 +1894,9 @@
             refreshProfileRankDisplay();
           }
         },
-        onSyncSuccess: (live) => {
+        onSyncSuccess: (live, labelText) => {
           syncIsLive = Boolean(live);
-          syncStatusText = 'リアルタイム同期済み';
+          syncStatusText = labelText || 'リアルタイム同期済み';
           updateSyncStatusUI();
         },
         onRemoteError: (msg) => {
@@ -1899,6 +1951,7 @@
           id: sessionId,
           sessionId: sessionId,
           uid: clientPlayerId,
+          clientPlayerId: clientPlayerId,
           name: playerName,
           team: state.teamName,
           score: state.score,
@@ -1912,6 +1965,7 @@
         localUserEntries.push(newEntry);
         saveUserRunsToLocal(localUserEntries);
         latestUserEntryId = sessionId;
+        updateSyncStatusUI();
 
         if (window.RealtimeRankingBridge && window.RealtimeRankingBridge.publishScore) {
           window.RealtimeRankingBridge.publishScore(newEntry);
@@ -1957,9 +2011,11 @@
 
       function renderRankingBoard() {
         if (!ui.rankingList) return;
-        const filtered = getCombinedRankingList()
+        const allRecords = getCombinedRankingList();
+        const filtered = allRecords
           .filter((item) => rankingFilter === 'ALL' || item.speedMode === rankingFilter);
 
+        const otherPlayersCount = filtered.filter((item) => !item.isUser).length;
         const metrics = computeSelfRankMetrics(rankingFilter);
         if (ui.selfBestRankText) {
           ui.selfBestRankText.textContent = metrics.bestRank !== null
@@ -1999,9 +2055,9 @@
               ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">REAL</span>'
               : '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">STD</span>';
 
-            const userBadge = entry.isUser
+            const playerBadge = entry.isUser
               ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded ${isLatest ? 'bg-amber-400 text-slate-950' : 'bg-sky-400/25 text-sky-200 border border-sky-400/40'}">${isLatest ? 'YOU・直近' : 'YOU'}</span>`
-              : '';
+              : `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">RIVAL</span>`;
 
             const safeName = String(entry.name || '').replace(/[<>&"']/g, '');
             const safeTeam = String(entry.team || '').replace(/[<>&"']/g, '');
@@ -2013,7 +2069,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-black text-white truncate">${safeName}</span>
-                    ${userBadge}
+                    ${playerBadge}
                     ${speedTag}
                   </div>
                   <div class="text-[10px] text-slate-400 truncate">${safeTeam} ・ ${safeStage} ・ 盗塁阻止 ${entry.cs}回</div>
@@ -2027,7 +2083,7 @@
 
         if (ui.rankingSummaryText) {
           const filterLabel = rankingFilter === 'ALL' ? '全モード' : (rankingFilter === 'REAL' ? 'リアルスピード' : '通常スピード');
-          ui.rankingSummaryText.textContent = `${filterLabel} 実在プレイヤー ${filtered.length}件の記録を表示中（あなた: ${getActivePlayerName()}）`;
+          ui.rankingSummaryText.textContent = `${filterLabel} 計${filtered.length}件（他プレイヤー ${otherPlayersCount}件 / あなた: ${getActivePlayerName()}）`;
         }
         if (ui.rankingFooterNote) {
           ui.rankingFooterNote.textContent = syncIsLive
@@ -2049,6 +2105,18 @@
         updateSyncStatusUI();
         renderRankingBoard();
         if (ui.rankingModal) ui.rankingModal.classList.remove('hidden');
+        if (window.RealtimeRankingBridge && window.RealtimeRankingBridge.forceRefresh) {
+          window.RealtimeRankingBridge.forceRefresh();
+        }
+      };
+
+      window.handleManualRefreshRanking = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (window.RealtimeRankingBridge && window.RealtimeRankingBridge.forceRefresh) {
+          syncStatusText = '最新スコア取得中...';
+          updateSyncStatusUI();
+          window.RealtimeRankingBridge.forceRefresh();
+        }
       };
 
       window.handleCloseRanking = function (e) {
@@ -3593,7 +3661,6 @@
         }
       }
 
-      // Advance steal runner strictly from pitcher release (0.0s -> 2.5s = progress 0.0 -> 1.0)
       function advanceStealRunner(dt) {
         if (!state.isStealing || state.stealResolved) return;
         state.stealRunElapsed += dt;
@@ -3854,6 +3921,9 @@
 
         const triggerSteal = shouldTriggerStealOnCurrentPitch();
         state.hasRunner1B = triggerSteal;
+        if (triggerSteal) {
+          state.stealsInLevel += 1;
+        }
         state.isStealing = false;
         state.stealRunElapsed = 0;
         state.stealProgress = 0;
@@ -3979,7 +4049,6 @@
           : 'IN FLIGHT';
         ui.spinRpm.textContent = `${jitteredRpm} rpm`;
 
-        // Runner starts running from first base at the exact moment of pitcher release
         if (state.hasRunner1B && !state.stealResolved) {
           state.isStealing = true;
           state.stealRunElapsed = 0;
@@ -4273,221 +4342,216 @@
 
         ctx.beginPath();
         for (let i = 0; i < axes; i++) {
-          const norm = Math.max(0.25, Math.min(1, values[i] / 100));
-          const r = maxR * norm;
+          const norm = Math.max(0.18, Math.min(1.0, values[i] / 100));
           const ang = -Math.PI / 2 + (i * Math.PI * 2) / axes;
-          const px = cx + Math.cos(ang) * r;
-          const py = cy + Math.sin(ang) * r;
+          const px = cx + Math.cos(ang) * (maxR * norm);
+          const py = cy + Math.sin(ang) * (maxR * norm);
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.closePath();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.36)';
+        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
+        grad.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+        grad.addColorStop(1, 'rgba(245, 158, 11, 0.35)');
+        ctx.fillStyle = grad;
         ctx.fill();
         ctx.strokeStyle = '#fde047';
         ctx.lineWidth = 2;
         ctx.stroke();
+
+        for (let i = 0; i < axes; i++) {
+          const norm = Math.max(0.18, Math.min(1.0, values[i] / 100));
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / axes;
+          const px = cx + Math.cos(ang) * (maxR * norm);
+          const py = cy + Math.sin(ang) * (maxR * norm);
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      function populateProfileCard(clearedAll) {
-        const attemptNum = getCareerAttemptCount(true);
-        const rankInfo = recordScoreToRanking(clearedAll);
-        const totalPitches = Math.max(1, state.stats.excellent + state.stats.good + state.stats.bad);
-        const exRate = state.stats.excellent / totalPitches;
-        const catchRate = (state.stats.excellent + state.stats.good) / totalPitches;
-        const csCount = Math.max(0, Math.floor(state.stats.caughtStealing));
+      function populateCareerProfileCard(clearedAll, rankInfo) {
+        const lifeNum = getCareerAttemptCount(true);
+        const title = getGranularTitle(state.levelIdx, state.score, clearedAll, state.stats.caughtStealing);
 
-        ui.profLifeCount.textContent = `${attemptNum}回目の野球人生`;
         if (ui.profPlayerTag) {
           ui.profPlayerTag.textContent = `(${getActivePlayerName()})`;
         }
+
         if (clearedAll) {
           ui.profClearTag.textContent = 'WORLD CHAMPION';
-          ui.profClearTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950';
+          ui.profClearTag.className = 'text-[8px] sm:text-[9px] font-black px-1.5 py-0 rounded bg-amber-400 text-slate-950 leading-tight shrink-0';
         } else {
-          ui.profClearTag.textContent = `${LEVELS[state.levelIdx].shortName}終了`;
-          ui.profClearTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40';
+          ui.profClearTag.textContent = 'CAREER END';
+          ui.profClearTag.className = 'text-[8px] sm:text-[9px] font-black px-1.5 py-0 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 leading-tight shrink-0';
         }
 
-        const titleStr = getGranularTitle(state.levelIdx, state.score, clearedAll, csCount);
-        ui.resultTitle.textContent = titleStr;
+        ui.profLifeCount.textContent = `${lifeNum}回目の野球人生`;
+        ui.resultTitle.textContent = title;
         ui.profTeamName.textContent = state.teamName;
-
         ui.statScore.textContent = state.score.toLocaleString();
-        ui.profRankNum.textContent = String(rankInfo.rank);
-        if (ui.profRankTotal) {
-          ui.profRankTotal.textContent = `位 / ${rankInfo.total}名`;
-        }
+
+        const displayRank = rankInfo && rankInfo.rank ? rankInfo.rank : '-';
+        const displayTotal = rankInfo && rankInfo.total ? rankInfo.total : 1;
+        ui.profRankNum.textContent = String(displayRank);
+        ui.profRankTotal.textContent = `位 / ${displayTotal}名`;
         if (ui.profBestSub) {
-          ui.profBestSub.textContent = rankInfo.bestRank !== null
+          ui.profBestSub.textContent = rankInfo && rankInfo.bestRank
             ? `自己ベスト: ${rankInfo.bestRank}位 (${Number(rankInfo.bestScore).toLocaleString()} PTS)`
             : '自己ベスト: -位';
         }
 
-        const sCatch = Math.min(100, Math.round(45 + exRate * 42 + state.levelIdx * 4));
-        const sBlock = Math.min(100, Math.round(42 + catchRate * 44 + state.levelIdx * 4));
-        const sArm = Math.min(100, Math.round(52 + csCount * 15 + state.levelIdx * 5));
-        const sEye = Math.min(100, Math.round(44 + exRate * 38 + state.levelIdx * 5));
-        const sAgi = Math.min(100, Math.round(46 + catchRate * 36 + csCount * 5 + state.levelIdx * 4));
-        const sMen = Math.min(100, Math.round(48 + (clearedAll ? 25 : state.levelIdx * 10) + exRate * 22));
+        const totalPitches = Math.max(1, state.stats.excellent + state.stats.good + state.stats.bad);
+        const exRate = state.stats.excellent / totalPitches;
+        const cleanRate = (state.stats.excellent + state.stats.good) / totalPitches;
+
+        const statCatch = Math.min(99, Math.max(38, Math.round(45 + exRate * 48 + state.levelIdx * 4)));
+        const statBlock = Math.min(99, Math.max(36, Math.round(42 + cleanRate * 46 + (clearedAll ? 10 : state.levelIdx * 3))));
+        const statArm = Math.min(99, Math.max(40, Math.round(52 + state.stats.caughtStealing * 14 + state.levelIdx * 4)));
+        const statEye = Math.min(99, Math.max(42, Math.round(48 + exRate * 36 + cleanRate * 14 + state.levelIdx * 3)));
+        const statAgi = Math.min(99, Math.max(40, Math.round(46 + cleanRate * 40 + state.stats.caughtStealing * 6 + state.levelIdx * 3)));
+        const statMen = Math.min(99, Math.max(45, Math.round(50 + (state.score / 3200) * 44 + (clearedAll ? 6 : 0))));
 
         const statEntries = [
-          { gId: 'r-catch-grade', vId: 'r-catch-val', val: sCatch },
-          { gId: 'r-block-grade', vId: 'r-block-val', val: sBlock },
-          { gId: 'r-arm-grade', vId: 'r-arm-val', val: sArm },
-          { gId: 'r-eye-grade', vId: 'r-eye-val', val: sEye },
-          { gId: 'r-agi-grade', vId: 'r-agi-val', val: sAgi },
-          { gId: 'r-men-grade', vId: 'r-men-val', val: sMen }
+          { idG: 'r-catch-grade', idV: 'r-catch-val', val: statCatch },
+          { idG: 'r-block-grade', idV: 'r-block-val', val: statBlock },
+          { idG: 'r-arm-grade', idV: 'r-arm-val', val: statArm },
+          { idG: 'r-eye-grade', idV: 'r-eye-val', val: statEye },
+          { idG: 'r-agi-grade', idV: 'r-agi-val', val: statAgi },
+          { idG: 'r-men-grade', idV: 'r-men-val', val: statMen }
         ];
+
         statEntries.forEach((item) => {
           const g = computeStatGrade(item.val);
-          const gEl = document.getElementById(item.gId);
-          const vEl = document.getElementById(item.vId);
-          if (gEl) {
-            gEl.textContent = g.letter;
-            gEl.className = `font-sport text-sm font-black mr-1 ${g.cls}`;
+          const elG = document.getElementById(item.idG);
+          const elV = document.getElementById(item.idV);
+          if (elG) {
+            elG.textContent = g.letter;
+            elG.className = `${g.cls} mr-0.5`;
           }
-          if (vEl) vEl.textContent = String(item.val);
+          if (elV) elV.textContent = String(item.val);
         });
 
-        drawHexRadarChart([sCatch, sBlock, sArm, sEye, sAgi, sMen]);
+        drawHexRadarChart([statCatch, statBlock, statArm, statEye, statAgi, statMen]);
 
-        const q0 = getStageQuota(0);
         const hsPts = state.stageScores[0] !== null ? state.stageScores[0] : state.stagePoints;
-        if (state.levelIdx === 0) {
-          ui.chronHsDesc.textContent = `予選敗退 (${hsPts} / ${q0} Pt)`;
-          ui.chronHsDesc.className = 'text-slate-200 font-bold truncate';
-          ui.chronHsRole.textContent = '主将・捕手';
-        } else {
-          ui.chronHsDesc.textContent = `${state.draftRankText || 'ドラフト指名'} (${hsPts} Pt)`;
-          ui.chronHsDesc.className = 'text-amber-200 font-bold truncate';
+        if (state.levelIdx === 0 && !clearedAll) {
+          ui.chronHsDesc.textContent = `${DEFAULT_HS_TEAM} (${hsPts} PTS・予選敗退)`;
+          ui.chronHsDesc.className = 'text-amber-300 font-bold truncate';
           ui.chronHsRole.textContent = '正捕手';
+          ui.chronHsRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
+        } else {
+          ui.chronHsDesc.textContent = `${DEFAULT_HS_TEAM} (${state.draftRankText || 'ドラフト指名'})`;
+          ui.chronHsDesc.className = 'text-slate-100 font-bold truncate';
+          ui.chronHsRole.textContent = '甲子園出場';
+          ui.chronHsRole.className = 'shrink-0 text-emerald-300 font-bold text-[8.5px]';
         }
 
-        if (state.levelIdx >= 1) {
-          const q1 = getStageQuota(1);
-          const fPts = state.stageScores[1] !== null ? state.stageScores[1] : state.stagePoints;
-          const teamShort = state.jblTeamName || state.teamName;
-          if (state.levelIdx === 1) {
-            ui.chronFarmDesc.textContent = `${teamShort} 二軍終了 (${fPts} / ${q1} Pt)`;
-            ui.chronFarmDesc.className = 'text-slate-200 font-bold truncate';
+        if (state.levelIdx >= 1 || clearedAll) {
+          const jblTeam = state.jblTeamName || state.teamName;
+          const farmPts = state.stageScores[1] !== null ? state.stageScores[1] : state.stagePoints;
+          if (state.levelIdx === 1 && !clearedAll) {
+            ui.chronFarmDesc.textContent = `${jblTeam} (${farmPts} PTS・昇格ならず)`;
+            ui.chronFarmDesc.className = 'text-amber-300 font-bold truncate';
             ui.chronFarmRole.textContent = '二軍正捕手';
+            ui.chronFarmRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
           } else {
-            ui.chronFarmDesc.textContent = `${teamShort} 一軍昇格突破 (${fPts} Pt)`;
-            ui.chronFarmDesc.className = 'text-emerald-300 font-bold truncate';
-            ui.chronFarmRole.textContent = '昇格決定';
+            ui.chronFarmDesc.textContent = `${jblTeam} (${farmPts} PTS突破)`;
+            ui.chronFarmDesc.className = 'text-slate-100 font-bold truncate';
+            ui.chronFarmRole.textContent = '一軍昇格';
+            ui.chronFarmRole.className = 'shrink-0 text-emerald-300 font-bold text-[8.5px]';
           }
         } else {
           ui.chronFarmDesc.textContent = '未到達';
           ui.chronFarmDesc.className = 'text-slate-500 font-bold truncate';
           ui.chronFarmRole.textContent = '-';
+          ui.chronFarmRole.className = 'shrink-0 text-slate-500 font-bold text-[8.5px]';
         }
 
-        if (state.levelIdx >= 2) {
-          const q2 = getStageQuota(2);
-          const nPts = state.stageScores[2] !== null ? state.stageScores[2] : state.stagePoints;
-          const teamShort = state.jblTeamName || state.teamName;
-          if (state.levelIdx === 2) {
-            ui.chronNpbDesc.textContent = `${teamShort} 一軍終了 (${nPts} / ${q2} Pt)`;
-            ui.chronNpbDesc.className = 'text-slate-200 font-bold truncate';
-            ui.chronNpbRole.textContent = '一軍捕手';
+        if (state.levelIdx >= 2 || clearedAll) {
+          const jblTeam = state.jblTeamName || state.teamName;
+          const npbPts = state.stageScores[2] !== null ? state.stageScores[2] : state.stagePoints;
+          if (state.levelIdx === 2 && !clearedAll) {
+            ui.chronNpbDesc.textContent = `${jblTeam} (${npbPts} PTS・WBL移籍ならず)`;
+            ui.chronNpbDesc.className = 'text-amber-300 font-bold truncate';
+            ui.chronNpbRole.textContent = '一軍主力';
+            ui.chronNpbRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
           } else {
-            ui.chronNpbDesc.textContent = `${teamShort} 活躍・WBLオファー獲得 (${nPts} Pt)`;
-            ui.chronNpbDesc.className = 'text-sky-300 font-bold truncate';
-            ui.chronNpbRole.textContent = '扇の要';
+            ui.chronNpbDesc.textContent = `${jblTeam} (${npbPts} PTS達成)`;
+            ui.chronNpbDesc.className = 'text-slate-100 font-bold truncate';
+            ui.chronNpbRole.textContent = 'WBL移籍';
+            ui.chronNpbRole.className = 'shrink-0 text-sky-300 font-bold text-[8.5px]';
           }
         } else {
           ui.chronNpbDesc.textContent = '未到達';
           ui.chronNpbDesc.className = 'text-slate-500 font-bold truncate';
           ui.chronNpbRole.textContent = '-';
+          ui.chronNpbRole.className = 'shrink-0 text-slate-500 font-bold text-[8.5px]';
         }
 
-        if (state.levelIdx >= 3) {
-          const q3 = getStageQuota(3);
-          const mPts = state.stageScores[3] !== null ? state.stageScores[3] : state.stagePoints;
+        if (state.levelIdx >= 3 || clearedAll) {
           const wblTeam = state.wblTeamName || state.teamName;
+          const wblPts = state.stageScores[3] !== null ? state.stageScores[3] : state.stagePoints;
           if (clearedAll) {
-            ui.chronMlbDesc.textContent = `${wblTeam} 世界一達成！ (${mPts} Pt)`;
+            ui.chronMlbDesc.textContent = `${wblTeam} (${wblPts} PTS・世界制覇)`;
             ui.chronMlbDesc.className = 'text-amber-300 font-bold truncate';
-            ui.chronMlbRole.textContent = 'MVP級';
+            ui.chronMlbRole.textContent = '世界一捕手';
+            ui.chronMlbRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
           } else {
-            ui.chronMlbDesc.textContent = `${wblTeam} 挑戦終了 (${mPts} / ${q3} Pt)`;
-            ui.chronMlbDesc.className = 'text-slate-200 font-bold truncate';
-            ui.chronMlbRole.textContent = 'WBL捕手';
+            ui.chronMlbDesc.textContent = `${wblTeam} (${wblPts} PTS・あと一歩)`;
+            ui.chronMlbDesc.className = 'text-amber-300 font-bold truncate';
+            ui.chronMlbRole.textContent = 'WBL挑戦';
+            ui.chronMlbRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
           }
         } else {
           ui.chronMlbDesc.textContent = '未到達';
           ui.chronMlbDesc.className = 'text-slate-500 font-bold truncate';
           ui.chronMlbRole.textContent = '-';
+          ui.chronMlbRole.className = 'shrink-0 text-slate-500 font-bold text-[8.5px]';
         }
 
         ui.statEx.textContent = String(state.stats.excellent);
         ui.statGd.textContent = String(state.stats.good);
-        ui.statCs.textContent = String(csCount);
+        ui.statCs.textContent = String(state.stats.caughtStealing);
       }
 
       function triggerGameOver(clearedAll) {
         clearPendingNextPitchTimer();
         state.phase = 'GAMEOVER';
-        state.isStealing = false;
-        state.hasRunner1B = false;
         hideJudgment();
         ui.stealBanner.classList.add('hidden');
         ui.flickHintBadge.classList.add('hidden');
+        ui.runnerIndicator.classList.add('hidden');
 
-        populateProfileCard(clearedAll);
+        const rankInfo = recordScoreToRanking(clearedAll);
+        populateCareerProfileCard(clearedAll, rankInfo);
         ui.gameoverOverlay.classList.remove('hidden');
       }
 
-      /**
-       * =========================================================================
-       * 7. BUTTON & MODE HANDLERS
-       * =========================================================================
-       */
-      function hideAllOverlays() {
-        ['start-overlay', 'selection-overlay', 'practice-overlay', 'gameover-overlay', 'ranking-modal', 'levelup-banner', 'steal-banner', 'flick-hint-badge', 'judgment-popup'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.classList.add('hidden');
-        });
-      }
-
-      function syncPracticeChipUI() {
-        document.querySelectorAll('.prac-speed-btn').forEach((btn) => {
-          if (btn.getAttribute('data-prac-speed') === state.practiceSpeedMode) btn.classList.add('chip-active');
-          else btn.classList.remove('chip-active');
-        });
-        document.querySelectorAll('.prac-hand-btn').forEach((btn) => {
-          if (btn.getAttribute('data-prac-hand') === state.practiceHand) btn.classList.add('chip-active');
-          else btn.classList.remove('chip-active');
-        });
-        document.querySelectorAll('.prac-form-btn').forEach((btn) => {
-          if (btn.getAttribute('data-prac-form') === state.practiceForm) btn.classList.add('chip-active');
-          else btn.classList.remove('chip-active');
-        });
-      }
-
-      function startSession(mode, startLevelIdx, speedMode = 'STANDARD') {
+      function launchSession(options = {}) {
         sound.init();
         clearPendingNextPitchTimer();
-        const safeLevel = Math.max(0, Math.min(3, Number(startLevelIdx) || 0));
-        const normalizedMode = mode === 'PRACTICE' ? 'PRACTICE' : 'MATCH';
-        const normalizedSpeed = speedMode === 'REAL' ? 'REAL' : 'STANDARD';
 
-        state.mode = normalizedMode;
-        state.speedMode = normalizedSpeed;
-        if (normalizedMode === 'PRACTICE') {
-          state.practiceStartLevelIdx = safeLevel;
-        }
+        const mode = options.mode === 'PRACTICE' ? 'PRACTICE' : 'MATCH';
+        const startIdx = Math.max(0, Math.min(LEVELS.length - 1, Number(options.startLevelIdx) || 0));
+        const resolvedSpeedMode = mode === 'PRACTICE'
+          ? (options.practiceSpeedMode || state.practiceSpeedMode || 'STANDARD')
+          : (options.speedMode || 'STANDARD');
+
+        state.mode = mode;
+        state.speedMode = resolvedSpeedMode;
+        state.practiceStartLevelIdx = startIdx;
         state.lastPlayedConfig = {
-          mode: normalizedMode,
-          startLevelIdx: safeLevel,
-          speedMode: normalizedSpeed,
+          mode,
+          startLevelIdx: startIdx,
+          speedMode: resolvedSpeedMode,
           practiceSpeedMode: state.practiceSpeedMode,
           practiceHand: state.practiceHand,
           practiceForm: state.practiceForm
         };
 
-        state.levelIdx = safeLevel;
+        state.levelIdx = startIdx;
         state.pitchesInLevel = 0;
         state.stealsInLevel = 0;
         state.stagePoints = 0;
@@ -4499,313 +4563,249 @@
         state.draftRankText = '';
         state.wblContractText = '';
         state.stats = { excellent: 0, good: 0, bad: 0, caughtStealing: 0 };
-        state.mittNorm = { x: 0, y: 0 };
-        state.isStealing = false;
         state.hasRunner1B = false;
+        state.isStealing = false;
         state.stealRunElapsed = 0;
         state.stealProgress = 0;
         state.stealResolved = false;
         state.stealPointsAwarded = false;
-        state.pitch = null;
+        state.lastCatchQuality = null;
 
-        applyStadiumTheme(safeLevel);
+        ui.startOverlay.classList.add('hidden');
+        ui.practiceOverlay.classList.add('hidden');
+        ui.selectionOverlay.classList.add('hidden');
+        ui.gameoverOverlay.classList.add('hidden');
+        ui.rankingModal.classList.add('hidden');
+        ui.levelupBanner.classList.add('hidden');
+        hideJudgment();
+
+        applyStadiumTheme(startIdx);
         assignNewPitcher(true);
-        hideAllOverlays();
-        updateMittVisuals();
         updateHUD();
         beginWindup();
       }
 
-      function startMatch(speedMode = 'STANDARD') {
-        startSession('MATCH', 0, speedMode);
-      }
-
-      function openPracticeMenu() {
-        clearPendingNextPitchTimer();
-        state.phase = 'IDLE';
-        state.pitch = null;
-        state.isStealing = false;
-        state.hasRunner1B = false;
-        state.stealResolved = true;
-        syncPracticeChipUI();
-        hideAllOverlays();
-        ui.practiceExitBtn.classList.add('hidden');
-        ui.runnerIndicator.classList.add('hidden');
-        ui.practiceOverlay.classList.remove('hidden');
-      }
-
-      function returnToTitle() {
-        clearPendingNextPitchTimer();
-        state.phase = 'IDLE';
-        state.mode = 'MATCH';
-        state.speedMode = 'STANDARD';
-        state.pitch = null;
-        state.isStealing = false;
-        state.hasRunner1B = false;
-        state.stealResolved = true;
-        applyStadiumTheme(0);
-        hideAllOverlays();
-        ui.practiceExitBtn.classList.add('hidden');
-        ui.runnerIndicator.classList.add('hidden');
-        ui.startOverlay.classList.remove('hidden');
-      }
-
-      window.handleStartClick = function (e) {
+      window.selectPracticeSpeed = function (speedKey, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        startMatch('STANDARD');
-      };
-
-      window.handleStartRealSpeedClick = function (e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        startMatch('REAL');
-      };
-
-      window.selectPracticeSpeed = function (spd, e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        state.practiceSpeedMode = spd;
-        syncPracticeChipUI();
+        state.practiceSpeedMode = speedKey;
+        document.querySelectorAll('.prac-speed-btn').forEach((btn) => {
+          if (btn.getAttribute('data-prac-speed') === speedKey) btn.classList.add('chip-active');
+          else btn.classList.remove('chip-active');
+        });
       };
 
       window.selectPracticeHand = function (hand, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         state.practiceHand = hand;
-        syncPracticeChipUI();
+        document.querySelectorAll('.prac-hand-btn').forEach((btn) => {
+          if (btn.getAttribute('data-prac-hand') === hand) btn.classList.add('chip-active');
+          else btn.classList.remove('chip-active');
+        });
       };
 
       window.selectPracticeForm = function (formKey, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         state.practiceForm = formKey;
-        syncPracticeChipUI();
+        document.querySelectorAll('.prac-form-btn').forEach((btn) => {
+          if (btn.getAttribute('data-prac-form') === formKey) btn.classList.add('chip-active');
+          else btn.classList.remove('chip-active');
+        });
       };
 
-      window.handleStartPracticeLevel = function (lvlIdx, e) {
+      window.handleStartClick = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        startSession('PRACTICE', lvlIdx, state.practiceSpeedMode);
+        launchSession({ mode: 'MATCH', startLevelIdx: 0, speedMode: 'STANDARD' });
       };
 
-      window.handleOpenPracticeMenu = function (e) {
+      window.handleStartRealSpeedClick = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        openPracticeMenu();
+        launchSession({ mode: 'MATCH', startLevelIdx: 0, speedMode: 'REAL' });
       };
 
       window.handleRestartClick = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        const cfg = state.lastPlayedConfig;
-        if (cfg && cfg.mode === 'PRACTICE') {
-          state.practiceSpeedMode = cfg.practiceSpeedMode || 'STANDARD';
-          state.practiceHand = cfg.practiceHand || 'RANDOM';
-          state.practiceForm = cfg.practiceForm || 'RANDOM';
-          startSession('PRACTICE', cfg.startLevelIdx || 0, state.practiceSpeedMode);
+        launchSession(state.lastPlayedConfig);
+      };
+
+      window.handleOpenPracticeMenu = function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        sound.init();
+        clearPendingNextPitchTimer();
+        state.phase = 'IDLE';
+
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+        ui.runnerIndicator.classList.add('hidden');
+        ui.levelupBanner.classList.add('hidden');
+        ui.selectionOverlay.classList.add('hidden');
+        ui.gameoverOverlay.classList.add('hidden');
+        ui.rankingModal.classList.add('hidden');
+        ui.startOverlay.classList.add('hidden');
+        ui.practiceOverlay.classList.remove('hidden');
+
+        if (useThree) {
+          if (baseballMesh) baseballMesh.visible = false;
+          if (ballShadowMesh) ballShadowMesh.visible = false;
+          if (trailLine) trailLine.visible = false;
+          if (throwBallMesh) throwBallMesh.visible = false;
+          if (runner1BMesh) runner1BMesh.visible = false;
         } else {
-          startMatch(cfg ? cfg.speedMode : 'STANDARD');
+          fbBall.visible = false;
+          fbThrowBall.visible = false;
+          fbRunnerPos.visible = false;
+          fbTrail.length = 0;
         }
+      };
+
+      window.handleStartPracticeLevel = function (levelIdx, e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        launchSession({
+          mode: 'PRACTICE',
+          startLevelIdx: levelIdx,
+          practiceSpeedMode: state.practiceSpeedMode
+        });
       };
 
       window.handleBackToTitle = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        returnToTitle();
+        clearPendingNextPitchTimer();
+        state.phase = 'IDLE';
+        state.mode = 'MATCH';
+        state.speedMode = 'STANDARD';
+        state.levelIdx = 0;
+        state.hasRunner1B = false;
+        state.isStealing = false;
+        state.stealRunElapsed = 0;
+        state.stealProgress = 0;
+
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+        ui.runnerIndicator.classList.add('hidden');
+        ui.levelupBanner.classList.add('hidden');
+        ui.selectionOverlay.classList.add('hidden');
+        ui.gameoverOverlay.classList.add('hidden');
+        ui.practiceOverlay.classList.add('hidden');
+        ui.rankingModal.classList.add('hidden');
+        ui.startOverlay.classList.remove('hidden');
+
+        if (useThree) {
+          if (baseballMesh) baseballMesh.visible = false;
+          if (ballShadowMesh) ballShadowMesh.visible = false;
+          if (trailLine) trailLine.visible = false;
+          if (throwBallMesh) throwBallMesh.visible = false;
+          if (runner1BMesh) runner1BMesh.visible = false;
+        } else {
+          fbBall.visible = false;
+          fbThrowBall.visible = false;
+          fbRunnerPos.visible = false;
+          fbTrail.length = 0;
+        }
+        applyStadiumTheme(0);
+        updateHUD();
       };
-
-      function bindActionButton(el, handler) {
-        if (!el) return;
-        let handled = false;
-        const invoke = (e) => {
-          if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-          if (handled) return;
-          handled = true;
-          setTimeout(() => { handled = false; }, 250);
-          handler(e);
-        };
-        el.addEventListener('pointerup', invoke);
-        el.addEventListener('touchend', invoke, { passive: false });
-        el.addEventListener('click', invoke);
-      }
-
-      bindActionButton(document.getElementById('btn-start'), window.handleStartClick);
-      bindActionButton(document.getElementById('btn-real-speed'), window.handleStartRealSpeedClick);
-      bindActionButton(document.getElementById('btn-practice'), window.handleOpenPracticeMenu);
-      bindActionButton(document.getElementById('btn-practice-exit'), window.handleOpenPracticeMenu);
-      bindActionButton(document.getElementById('btn-practice-back'), window.handleBackToTitle);
-      bindActionButton(document.getElementById('btn-restart'), window.handleRestartClick);
-      bindActionButton(document.getElementById('btn-result-title'), window.handleBackToTitle);
 
       /**
        * =========================================================================
-       * 8. TACTICAL PAD & POINTER CONTROLS
+       * 7. INPUT HANDLING (PRO CATCHER TACTICAL MONITOR)
        * =========================================================================
        */
       let activePointerId = null;
-      let startClientY = 0;
-      let lastClientY = 0;
-      let flickTriggeredThisDrag = false;
-      let flickEligibleGesture = false;
+      let dragStartPos = { x: 0, y: 0 };
+      let dragStartTime = 0;
 
-      function updateMittVisuals() {
-        const nx = state.mittNorm.x;
-        const ny = state.mittNorm.y;
-
-        if (useThree && mittGroup) {
-          const worldX = nx * (SZ.width * 0.5);
-          const worldY = SZ.centerY + ny * (SZ.height * 0.5);
-          mittGroup.position.set(worldX, worldY, SZ.catchZ);
-        }
-
-        const pctX = (nx * 0.5 + 0.5) * 100;
-        const pctY = (-ny * 0.5 + 0.5) * 100;
-        ui.padCursor.style.left = `${pctX}%`;
-        ui.padCursor.style.top = `${pctY}%`;
-
-        if (ui.monPosX) ui.monPosX.textContent = `${nx >= 0 ? '+' : ''}${nx.toFixed(2)}`;
-        if (ui.monPosY) ui.monPosY.textContent = `${ny >= 0 ? '+' : ''}${ny.toFixed(2)}`;
-      }
-
-      function setMittFromClientPos(clientX, clientY) {
+      function updateMittFromClientCoords(clientX, clientY) {
         const rect = ui.padStrikeZone.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
 
-        const relX = (clientX - rect.left) / rect.width;
-        const relY = (clientY - rect.top) / rect.height;
+        const normX = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const normY = -(((clientY - rect.top) / rect.height) * 2 - 1);
 
-        const nx = Math.max(-1.25, Math.min(1.25, (relX - 0.5) * 2));
-        const ny = Math.max(-1.25, Math.min(1.25, -(relY - 0.5) * 2));
+        const clampedX = Math.max(-1.15, Math.min(1.15, normX));
+        const clampedY = Math.max(-1.15, Math.min(1.15, normY));
 
-        state.mittNorm.x = nx;
-        state.mittNorm.y = ny;
-        updateMittVisuals();
-      }
+        state.mittNorm.x = clampedX;
+        state.mittNorm.y = clampedY;
 
-      function handlePointerDown(e) {
-        if (e.target && e.target.closest('button, input')) return;
-        sound.init();
-        if (activePointerId !== null) return;
+        const pctX = ((clampedX + 1) * 0.5) * 100;
+        const pctY = ((-clampedY + 1) * 0.5) * 100;
+        ui.padCursor.style.left = `${pctX}%`;
+        ui.padCursor.style.top = `${pctY}%`;
 
-        activePointerId = e.pointerId;
-        startClientY = e.clientY;
-        lastClientY = e.clientY;
-        flickTriggeredThisDrag = false;
-        // Only gestures initiated AFTER the pitch has been caught (POST_CATCH) can trigger a throw
-        flickEligibleGesture = (
-          state.phase === 'POST_CATCH' &&
-          state.isStealing &&
-          !state.stealResolved &&
-          state.lastCatchQuality !== 'BAD'
-        );
+        if (ui.monPosX) ui.monPosX.textContent = (clampedX >= 0 ? '+' : '') + clampedX.toFixed(2);
+        if (ui.monPosY) ui.monPosY.textContent = (clampedY >= 0 ? '+' : '') + clampedY.toFixed(2);
 
-        try { ui.controlPad.setPointerCapture(e.pointerId); } catch (_) {}
-        if (!flickEligibleGesture) {
-          setMittFromClientPos(e.clientX, e.clientY);
+        if (useThree && mittGroup) {
+          mittGroup.position.x = clampedX * (SZ.width * 0.5);
+          mittGroup.position.y = SZ.centerY + clampedY * (SZ.height * 0.5);
         }
       }
 
-      function handlePointerMove(e) {
-        if (e.pointerId !== activePointerId) return;
-        if (e.cancelable) e.preventDefault();
+      ui.controlPad.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest('button')) return;
+        e.preventDefault();
+        sound.init();
+        activePointerId = e.pointerId;
+        try { ui.controlPad.setPointerCapture(e.pointerId); } catch (_) {}
+        dragStartPos = { x: e.clientX, y: e.clientY };
+        dragStartTime = performance.now();
 
-        const dyFromStart = e.clientY - startClientY;
-        const dyStep = e.clientY - lastClientY;
-        lastClientY = e.clientY;
+        if (state.phase !== 'POST_CATCH' || !state.isStealing) {
+          updateMittFromClientCoords(e.clientX, e.clientY);
+        }
+      }, { passive: false });
 
-        if (
-          flickEligibleGesture &&
-          !flickTriggeredThisDrag &&
-          state.phase === 'POST_CATCH' &&
-          state.isStealing &&
-          !state.stealResolved &&
-          state.lastCatchQuality !== 'BAD' &&
-          (dyFromStart > 22 || dyStep > 12)
-        ) {
-          flickTriggeredThisDrag = true;
+      ui.controlPad.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId) return;
+        e.preventDefault();
+
+        const dy = e.clientY - dragStartPos.y;
+        const dt = performance.now() - dragStartTime;
+
+        if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved && dy > 28 && dt < 480) {
           triggerThrowToSecond();
           return;
         }
 
-        if (!flickEligibleGesture) {
-          setMittFromClientPos(e.clientX, e.clientY);
+        if (state.phase !== 'POST_CATCH' || !state.isStealing) {
+          updateMittFromClientCoords(e.clientX, e.clientY);
         }
-      }
+      }, { passive: false });
 
-      function handlePointerUp(e) {
-        if (e.pointerId !== activePointerId) return;
+      function endPointer(e) {
+        if (activePointerId !== e.pointerId) return;
+        const dy = e.clientY - dragStartPos.y;
+        const dt = performance.now() - dragStartTime;
+        if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved && dy > 28 && dt < 520) {
+          triggerThrowToSecond();
+        }
         activePointerId = null;
-        flickTriggeredThisDrag = false;
-        flickEligibleGesture = false;
-        try { ui.controlPad.releasePointerCapture(e.pointerId); } catch (_) {}
       }
 
-      ui.controlPad.addEventListener('pointerdown', handlePointerDown);
-      ui.controlPad.addEventListener('pointermove', handlePointerMove, { passive: false });
-      ui.controlPad.addEventListener('pointerup', handlePointerUp);
-      ui.controlPad.addEventListener('pointercancel', handlePointerUp);
-
-      ui.viewport.addEventListener('pointermove', (e) => {
-        if (state.phase === 'IDLE' || state.phase === 'GAMEOVER' || state.phase === 'DRAFT_SELECT' || state.phase === 'MLB_OFFER_SELECT') return;
-        if (e.pointerType === 'mouse' && activePointerId === null) {
-          const rect = ui.viewport.getBoundingClientRect();
-          const nx = Math.max(-1.25, Math.min(1.25, ((e.clientX - rect.left) / rect.width - 0.5) * 2.6));
-          const ny = Math.max(-1.25, Math.min(1.25, -((e.clientY - rect.top) / rect.height - 0.5) * 2.6));
-          state.mittNorm.x = nx;
-          state.mittNorm.y = ny;
-          updateMittVisuals();
-        }
-      });
+      ui.controlPad.addEventListener('pointerup', endPointer);
+      ui.controlPad.addEventListener('pointercancel', endPointer);
 
       window.addEventListener('keydown', (e) => {
-        if (state.phase === 'IDLE' || state.phase === 'GAMEOVER' || state.phase === 'DRAFT_SELECT' || state.phase === 'MLB_OFFER_SELECT') return;
-        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
-        const step = 0.14;
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-          state.mittNorm.x = Math.max(-1.25, state.mittNorm.x - step);
-          updateMittVisuals();
-        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-          state.mittNorm.x = Math.min(1.25, state.mittNorm.x + step);
-          updateMittVisuals();
-        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-          state.mittNorm.y = Math.min(1.25, state.mittNorm.y + step);
-          updateMittVisuals();
-        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
-          if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved && state.lastCatchQuality !== 'BAD') {
-            if (!e.repeat) {
-              triggerThrowToSecond();
-            }
-          } else if (state.phase === 'WINDUP' || state.phase === 'PITCHING') {
-            state.mittNorm.y = Math.max(-1.25, state.mittNorm.y - step);
-            updateMittVisuals();
-          }
-        } else if (e.key === ' ' || e.key === 'Enter') {
-          if (!e.repeat && state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved && state.lastCatchQuality !== 'BAD') {
-            e.preventDefault();
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
             triggerThrowToSecond();
           }
         }
       });
 
-      window.addEventListener('resize', () => {
-        const w = ui.viewport.clientWidth || window.innerWidth;
-        const h = ui.viewport.clientHeight || Math.floor(window.innerHeight * 0.66);
-        if (useThree && renderer && camera) {
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-          renderer.setSize(w, h);
-        } else if (ctx2d) {
-          ui.canvas.width = w;
-          ui.canvas.height = h;
-        }
-      });
-
       /**
        * =========================================================================
-       * 9. MAIN ANIMATION LOOP
+       * 8. MAIN ANIMATION LOOP
        * =========================================================================
        */
-      let lastTime = performance.now();
+      let lastFrameTime = performance.now();
 
       function animate(now) {
         requestAnimationFrame(animate);
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
 
         if (catchMarkerTimer > 0) {
           catchMarkerTimer -= dt;
@@ -4817,7 +4817,7 @@
 
         if (state.phase === 'WINDUP') {
           state.windupTimer += dt;
-          const windupDur = state.speedMode === 'REAL' ? 1.15 : 0.92;
+          const windupDur = 0.92;
           const p = Math.min(1, state.windupTimer / windupDur);
           applyPitcherAnimation(p);
           if (p >= 1) {
@@ -4828,22 +4828,17 @@
           const t = Math.min(1, state.pitch.elapsed / state.pitch.duration);
           const pos = computeBallPositionAtT(state.pitch, t);
 
-          // Advance runner starting from pitcher release (0.0s -> 2.5s = 1.0)
-          advanceStealRunner(dt);
+          if (useThree && baseballMesh) {
+            baseballMesh.position.set(pos.x, pos.y, pos.z);
+            baseballMesh.rotateOnAxis(state.pitch.spinAxis, state.pitch.angularVel * dt);
 
-          if (useThree) {
-            if (baseballMesh) {
-              baseballMesh.position.set(pos.x, pos.y, pos.z);
-              baseballMesh.rotateOnAxis(state.pitch.spinAxis, state.pitch.angularVel * dt);
-            }
-            if (ballShadowMesh) {
-              ballShadowMesh.position.set(pos.x, 0.02, pos.z);
-              const s = Math.max(0.35, 1.1 - pos.y * 0.35);
-              ballShadowMesh.scale.set(s, s, 1);
-            }
+            ballShadowMesh.position.set(pos.x, 0.02, pos.z);
+            const shadowScale = Math.max(0.45, 1.15 - pos.y * 0.25);
+            ballShadowMesh.scale.set(shadowScale, shadowScale, 1);
+
             state.pitch.trailPoints.push(new THREE.Vector3(pos.x, pos.y, pos.z));
-            if (state.pitch.trailPoints.length > 10) state.pitch.trailPoints.shift();
-            if (trailLine && state.pitch.trailPoints.length >= 2) {
+            if (state.pitch.trailPoints.length > 14) state.pitch.trailPoints.shift();
+            if (state.pitch.trailPoints.length >= 2) {
               trailLine.geometry.setFromPoints(state.pitch.trailPoints);
             }
           } else {
@@ -4854,7 +4849,21 @@
             fbBall.rotY += state.pitch.spinAxis[1] * state.pitch.angularVel * dt;
             fbBall.rotZ += state.pitch.spinAxis[2] * state.pitch.angularVel * dt;
             fbTrail.push({ x: pos.x, y: pos.y, z: pos.z });
-            if (fbTrail.length > 10) fbTrail.shift();
+            if (fbTrail.length > 12) fbTrail.shift();
+          }
+
+          if (t > 0.72) {
+            const swingP = (t - 0.72) / 0.28;
+            if (useThree && batterRig) {
+              batterRig.pelvis.rotation.y = swingP * 0.95;
+              batterRig.chest.rotation.y = swingP * 0.75;
+            } else {
+              fbBatterSwing = swingP;
+            }
+          }
+
+          if (state.isStealing && !state.stealResolved) {
+            advanceStealRunner(dt);
           }
 
           if (t >= 1) {
@@ -4862,28 +4871,34 @@
           }
         } else if (state.phase === 'POST_CATCH') {
           state.postTimer += dt;
-          // Runner continues running even if player delays throw or doesn't throw
-          advanceStealRunner(dt);
+          if (useThree && batterRig) {
+            batterRig.pelvis.rotation.y *= 0.85;
+            batterRig.chest.rotation.y *= 0.85;
+          } else {
+            fbBatterSwing *= 0.85;
+          }
 
           if (state.isStealing && !state.stealResolved) {
-            const maxWindow = 1.35;
-            if (state.postTimer >= maxWindow) {
-              resolveStealOutcome(false, '送球間に合わず…二塁セーフ (+0 PTS)');
-            }
-          } else {
-            if (state.postTimer >= 0.65) {
+            advanceStealRunner(dt);
+          } else if (!state.isStealing) {
+            if (state.postTimer >= 0.82) {
               prepareNextPitch();
             }
           }
         } else if (state.phase === 'THROWING_2B') {
           state.throwTimer += dt;
-          advanceStealRunner(dt);
-
           const tp = Math.min(1, state.throwTimer / state.throwDuration);
-          const target2B = { x: 0, y: 1.05, z: -27.5 };
-          const bx = 0 + (target2B.x - 0) * tp;
-          const by = 0.95 + (target2B.y - 0.95) * tp + Math.sin(tp * Math.PI) * 0.45;
-          const bz = 0.2 + (target2B.z - 0.2) * tp;
+
+          if (!state.stealResolved) {
+            state.stealRunElapsed += dt;
+            const prog = Math.min(1.0, state.stealRunElapsed / STEAL_RUN_DURATION_SEC);
+            state.stealProgress = prog;
+            updateRunnerPosition(prog);
+          }
+
+          const bx = 0;
+          const by = 0.95 + Math.sin(tp * Math.PI) * 1.15 - tp * 0.35;
+          const bz = 0.2 + (-38.6 - 0.2) * tp;
 
           if (useThree && throwBallMesh) {
             throwBallMesh.position.set(bx, by, bz);
@@ -4894,15 +4909,15 @@
           }
 
           if (tp >= 1) {
-            resolveStealOutcome(
-              state.throwResultOut,
-              state.throwResultOut
-                ? `二塁タッチアウト！ (+${CAUGHT_STEALING_POINTS} PTS)`
-                : '二塁セーフ… (+0 PTS)'
-            );
+            const arrivedOnTime = state.stealRunElapsed <= STEAL_RUN_DURATION_SEC + 0.06;
+            const isOut = arrivedOnTime && state.throwResultOut;
+            const elapsedStr = state.stealRunElapsed.toFixed(2);
+            if (ui.monPopTime) ui.monPopTime.textContent = `${elapsedStr} SEC`;
+            const subMsg = isOut
+              ? `到達${elapsedStr}秒で二塁タッチアウト！ (+${CAUGHT_STEALING_POINTS} PTS)`
+              : `到達${elapsedStr}秒…二塁セーフ (+0 PTS)`;
+            resolveStealOutcome(isOut, subMsg);
           }
-        } else if (state.phase === 'LEVEL_UP') {
-          advanceStealRunner(dt);
         }
 
         if (useThree && renderer && scene && camera) {
@@ -4912,15 +4927,23 @@
         }
       }
 
-      /**
-       * =========================================================================
-       * 10. INITIALIZATION
-       * =========================================================================
-       */
+      function handleResize() {
+        const w = ui.viewport.clientWidth || window.innerWidth;
+        const h = ui.viewport.clientHeight || Math.floor(window.innerHeight * 0.66);
+        if (useThree && renderer && camera) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        } else if (ui.canvas) {
+          ui.canvas.width = w;
+          ui.canvas.height = h;
+        }
+      }
+      window.addEventListener('resize', handleResize);
+
+      initScene();
       syncNicknameInputs(customNickname);
       updateSyncStatusUI();
-      initScene();
-      updateMittVisuals();
       updateHUD();
       requestAnimationFrame(animate);
     })();
