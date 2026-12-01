@@ -936,6 +936,16 @@
 
   <!-- Real-Time Cloud Scoreboard Synchronization (Firebase Firestore Primary + Multi-Cloud Fallback) -->
   <script type="module">
+    window.CATCHER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDnuewSnBPpGRMT4aaeD4Qdq5fvRW0D8Bw",
+      authDomain: "the-catcher-ranking.firebaseapp.com",
+      databaseURL: "https://the-catcher-ranking-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "the-catcher-ranking",
+      storageBucket: "the-catcher-ranking.firebasestorage.app",
+      messagingSenderId: "524129452995",
+      appId: "1:524129452995:web:f293520082607b79c43376",
+      measurementId: "G-R67KE7PF8F"
+    };
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
