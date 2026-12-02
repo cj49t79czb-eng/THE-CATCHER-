@@ -1813,34 +1813,31 @@
           return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
         });
       }
-
-      let lastBadgeCount = null;
-      
-      function updateSyncStatusUI() {
-        const totalRecords = remoteEntries.length + localUserEntries.length;
-        if (ui.startRankCountBadge && totalRecords !== lastBadgeCount) {
-          lastBadgeCount = totalRecords;
-          ui.startRankCountBadge.textContent = totalRecords > 0 ? `(${totalRecords}件)` : '';
+        
+        function updateSyncStatusUI() {
+          const totalRecords = getCombinedRankingList().length;
+          if (ui.startRankCountBadge) {
+            ui.startRankCountBadge.textContent = totalRecords > 0 ? `(${totalRecords}件)` : '';
+          }
+          if (ui.rankingSyncLabel) {
+            ui.rankingSyncLabel.textContent = syncStatusText;
+          }
+          if (ui.rankingSyncDot) {
+            ui.rankingSyncDot.className = syncIsLive
+              ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot'
+              : 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          }
+          if (ui.rankingSyncBadge) {
+            ui.rankingSyncBadge.className = syncIsLive
+              ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+              : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/15 text-amber-300 border border-amber-400/40';
+          }
+          if (ui.startLivePill) {
+            ui.startLivePill.innerHTML = syncIsLive
+              ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot"></span><span>LIVE GLOBAL</span>'
+              : '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>LIVE SYNC</span>';
+          }
         }
-        if (ui.rankingSyncLabel) {
-          ui.rankingSyncLabel.textContent = syncStatusText;
-        }
-        if (ui.rankingSyncDot) {
-          ui.rankingSyncDot.className = syncIsLive
-            ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot'
-            : 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        }
-        if (ui.rankingSyncBadge) {
-          ui.rankingSyncBadge.className = syncIsLive
-            ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-            : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/15 text-amber-300 border border-amber-400/40';
-        }
-        if (ui.startLivePill) {
-          ui.startLivePill.innerHTML = syncIsLive
-            ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot"></span><span>LIVE GLOBAL</span>'
-            : '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>LIVE SYNC</span>';
-        }
-      }
 
       function computeSelfRankMetrics(filterKey = 'ALL') {
         const filtered = getCombinedRankingList()
