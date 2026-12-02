@@ -1814,9 +1814,12 @@
         });
       }
 
+      let lastBadgeCount = null;
+      
       function updateSyncStatusUI() {
-        const totalRecords = getCombinedRankingList().length;
-        if (ui.startRankCountBadge) {
+        const totalRecords = remoteEntries.length + localUserEntries.length;
+        if (ui.startRankCountBadge && totalRecords !== lastBadgeCount) {
+          lastBadgeCount = totalRecords;
           ui.startRankCountBadge.textContent = totalRecords > 0 ? `(${totalRecords}件)` : '';
         }
         if (ui.rankingSyncLabel) {
