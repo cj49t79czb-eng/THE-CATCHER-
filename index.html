@@ -797,12 +797,12 @@
       </div>
 
       <!-- Real-Time Global Score Ranking Modal -->
-      <div id="ranking-modal" class="overlay-layer hidden bg-slate-950/95 backdrop-blur-md">
+      <div id="ranking-modal" class="overlay-layer hidden bg-slate-950/95">
         <div class="w-full max-w-xl bg-slate-900/95 border-2 border-amber-400/60 rounded-2xl p-3 sm:p-4 text-left shadow-2xl my-auto">
           <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-mono-tech font-bold text-amber-300">LIVE GLOBAL SCOREBOARD // 実在プレイヤー限定ランキング</span>
+                <span class="text-[10px] font-mono-tech font-bold text-amber-300">LIVE GLOBAL SCOREBOARD // 世界ランキング</span>
                 <span id="ranking-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
                   <span id="ranking-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-live-dot"></span>
                   <span id="ranking-sync-label">リアルタイム同期中</span>
@@ -1105,7 +1105,7 @@
               const norm = normalizeRecord({ id: docSnap.id, ...docSnap.data() }, uid, clientPlayerId);
               if (norm) list.push(norm);
             });
-            bridge.onRemoteSnapshot(list, true, "Firebase リアルタイム同期中");
+            bridge.onRemoteSnapshot(list, true, "リアルタイムで同期中");
           };
 
           // Real-time listener for all players' scores across all sessions
@@ -2023,7 +2023,7 @@
         } else if (metrics.bestScore !== null) {
           tweetText = `【THE CATCHER】\n自己ベスト: ${Number(metrics.bestScore).toLocaleString()} PTS（リアルタイム順位: ${metrics.bestRank}位 / ${metrics.total}名中）\nリアル弾道キャッチャーゲームに挑戦中！\n#THECATCHER #野球ゲーム`;
         } else {
-          tweetText = `【THE CATCHER】\nリアル弾道キャッチャーゲームでリアルタイムランキングに挑戦しよう！\n#THECATCHER #野球ゲーム`;
+          tweetText = `【THE CATCHER】\nTHE CATCHERでリアルタイムランキングに挑戦しよう！\n#THECATCHER #野球ゲーム`;
         }
         const shareUrl = window.location.href && window.location.href.startsWith('http') ? window.location.href : '';
         const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}${shareUrl ? `&url=${encodeURIComponent(shareUrl)}` : ''}`;
@@ -2063,7 +2063,7 @@
           `;
           ui.rankingList.appendChild(emptyBox);
         } else {
-          filtered.forEach((entry, idx) => {
+          filtered.slice(0, 50).forEach((entry, idx) => {
             const rankNum = idx + 1;
             const medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `#${rankNum}`;
             const isLatest = Boolean(entry.isUser && latestUserEntryId && (entry.id === latestUserEntryId || entry.sessionId === latestUserEntryId));
@@ -2108,8 +2108,8 @@
         }
         if (ui.rankingFooterNote) {
           ui.rankingFooterNote.textContent = syncIsLive
-            ? 'NPCダミーなし・全プレイヤーの記録をリアルタイム同期中'
-            : 'NPCダミーなし・キャリア終了時のスコアが即座に反映されます';
+            ? ''
+            : 'キャリア終了時のスコアが即座に反映されます';
         }
       }
 
@@ -2143,7 +2143,9 @@
       window.handleCloseRanking = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         if (ui.rankingModal) ui.rankingModal.classList.add('hidden');
+        if (ui.rankingList) ui.rankingList.innerHTML = '';
       };
+
 
       window.setRankingFilter = function (filterKey, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -3303,6 +3305,17 @@
             scene.add(runner1BMesh);
 
             applyStadiumTheme(0);
+            
+
+// ▼ 1球目のシェーダーコンパイル・テクスチャ転送によるフリーズを事前解消
+            if (renderer && scene && camera) {
+              const hiddenTargets = [baseballMesh, ballShadowMesh, trailLine, throwBallMesh, catchMarkerMesh, runner1BMesh].filter(Boolean);
+              hiddenTargets.forEach((obj) => { obj.visible = true; });
+              renderer.compile(scene, camera);
+              renderer.render(scene, camera);
+              hiddenTargets.forEach((obj) => { obj.visible = false; });
+            }
+
           } catch (_) {
             useThree = false;
           }
