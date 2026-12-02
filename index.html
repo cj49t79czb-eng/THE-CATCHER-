@@ -292,6 +292,40 @@
     .rank-D { color: #4ade80; }
     .rank-E { color: #94a3b8; }
 
+    /* Uniform Balanced 2x2 / 4-Column Action Grid for Game Over Screen */
+    .gameover-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 8px;
+      width: 100%;
+      max-width: 420px;
+      margin-top: 6px;
+      align-items: stretch;
+    }
+    @media (min-width: 640px) {
+      .gameover-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: 640px;
+        gap: 8px;
+      }
+    }
+    .gameover-actions button {
+      width: 100%;
+      min-width: 0;
+      min-height: 32px;
+      padding: 6px 8px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     @media (max-height: 700px) {
       #gameover-overlay {
         justify-content: flex-start;
@@ -355,12 +389,13 @@
         font-size: 9.5px;
       }
       #gameover-overlay .gameover-actions {
-        margin-top: 0.25rem;
+        margin-top: 4px;
+        gap: 4px 6px;
       }
       #gameover-overlay .gameover-actions button {
-        padding-top: 0.25rem;
-        padding-bottom: 0.25rem;
-        font-size: 11px;
+        min-height: 28px;
+        padding: 4px 6px;
+        font-size: 10.5px;
       }
     }
   </style>
@@ -481,7 +516,7 @@
         <!-- Player Nickname Tag Bar -->
         <div class="flex items-center justify-center gap-2 mt-2.5 bg-slate-900/90 border border-slate-700/80 rounded-full px-3 py-1 max-w-sm w-full">
           <span class="text-[10px] font-bold text-amber-300 shrink-0">選手名:</span>
-          <input id="player-nickname-input" type="text" maxlength="14" placeholder="自動タグ付与 (例: 侍キャッチャー)" class="bg-transparent text-xs font-bold text-white focus:outline-none w-full min-w-0 placeholder:text-slate-500" oninput="window.handleNicknameChange(this.value)" />
+          <input id="player-nickname-input" type="text" maxlength="14" placeholder="名前登録 (例: 侍キャッチャー)" class="bg-transparent text-xs font-bold text-white focus:outline-none w-full min-w-0 placeholder:text-slate-500" oninput="window.handleNicknameChange(this.value)" />
           <button type="button" onclick="window.handleOpenRanking('ALL', event)" class="action-btn shrink-0 text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/50 transition whitespace-nowrap">
             🏆 ランキング <span id="start-rank-count-badge" class="font-mono-tech text-[9px] text-emerald-300"></span>
           </button>
@@ -607,7 +642,7 @@
               <span class="font-sport text-[11px] text-sky-300 font-bold">148〜159 km/h</span>
             </div>
             <div class="text-xs sm:text-sm font-black text-white mt-1">JBL 一軍</div>
-            <div class="text-[10px] text-sky-300">🏟 都市型ナイタースタジアム</div>
+            <div class="text-[10px] text-sky-300">🏟 東京スタジアム・ナイター</div>
           </button>
 
           <button type="button" onclick="window.handleStartPracticeLevel(3, event)" class="action-btn bg-slate-900/95 hover:bg-slate-800 border border-rose-400/50 rounded-xl p-2 transition active:scale-98 shadow">
@@ -616,7 +651,7 @@
               <span class="font-sport text-[11px] text-rose-300 font-bold">155〜168 km/h</span>
             </div>
             <div class="text-xs sm:text-sm font-black text-white mt-1">WBL ワールドリーグ</div>
-            <div class="text-[10px] text-rose-300">🏟 クラシックボールパーク</div>
+            <div class="text-[10px] text-rose-300">🏟 アメリカンボールパーク</div>
           </button>
         </div>
 
@@ -636,7 +671,7 @@
               <span id="prof-player-tag" class="text-[8.5px] font-bold text-sky-300 truncate"></span>
             </div>
             <div id="prof-life-count" class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0 rounded border border-amber-400/60 bg-slate-900/90 text-amber-200 leading-tight shrink-0">
-              1回目の野球人生
+              1回目の人生
             </div>
           </div>
 
@@ -786,19 +821,19 @@
           </div>
         </div>
 
-        <!-- Action Buttons Below Profile Card -->
-        <div class="gameover-actions flex flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-1 shrink-0">
-          <button id="btn-share-x" type="button" onclick="window.handleShareToTwitter(event)" class="action-btn px-3.5 py-1.5 rounded-full bg-slate-950 hover:bg-slate-900 border border-slate-500 text-white font-black text-xs shadow active:scale-95 transition leading-none inline-flex items-center gap-1">
+        <!-- Uniform 4-Button Action Grid Below Profile Card -->
+        <div class="gameover-actions shrink-0">
+          <button id="btn-share-x" type="button" onclick="window.handleShareToTwitter(event)" class="action-btn bg-slate-950 hover:bg-slate-900 border border-slate-500 text-white font-black shadow active:scale-95 transition">
             <span>𝕏</span><span>結果をポスト</span>
           </button>
-          <button id="btn-restart" type="button" onclick="window.handleRestartClick(event)" class="action-btn px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/30 active:scale-95 transition leading-none">
-            もう一度挑戦する
+          <button id="btn-restart" type="button" onclick="window.handleRestartClick(event)" class="action-btn bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black shadow-lg shadow-amber-500/30 active:scale-95 transition">
+            <span>もう一度挑戦する</span>
           </button>
-          <button id="btn-gameover-ranking" type="button" onclick="window.handleOpenRanking('ALL', event)" class="action-btn px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black text-xs border border-sky-300/40 shadow active:scale-95 transition leading-none">
-            🏆 リアルタイム順位
+          <button id="btn-gameover-ranking" type="button" onclick="window.handleOpenRanking('ALL', event)" class="action-btn bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black border border-sky-300/40 shadow active:scale-95 transition">
+            <span>🏆</span><span>リアルタイム順位</span>
           </button>
-          <button id="btn-result-title" type="button" onclick="window.handleBackToTitle(event)" class="action-btn px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black text-xs active:scale-95 transition leading-none">
-            タイトルへ
+          <button id="btn-result-title" type="button" onclick="window.handleBackToTitle(event)" class="action-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black active:scale-95 transition">
+            <span>タイトルへ</span>
           </button>
         </div>
       </div>
@@ -845,7 +880,7 @@
             </div>
             <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700 rounded-lg px-2 py-1">
               <span class="text-[10px] font-bold text-slate-400">表示名:</span>
-              <input id="ranking-nickname-input" type="text" maxlength="14" placeholder="選手名を入力" class="bg-transparent text-xs font-bold text-white focus:outline-none w-28 sm:w-32" oninput="window.handleNicknameChange(this.value)" />
+              <input id="ranking-nickname-input" type="text" maxlength="14" placeholder="名前を登録" class="bg-transparent text-xs font-bold text-white focus:outline-none w-28 sm:w-32" oninput="window.handleNicknameChange(this.value)" />
             </div>
           </div>
 
@@ -870,8 +905,8 @@
           </div>
 
           <div class="mt-2.5 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-400">
-            <span id="ranking-summary-text">実在プレイヤーの記録を表示中</span>
-            <span id="ranking-footer-note" class="text-amber-300 font-bold">NPCダミーなし・全プレイヤーの記録をリアルタイム同期</span>
+            <span id="ranking-summary-text"></span>
+            <span id="ranking-footer-note" class="text-amber-300 font-bold"></span>
           </div>
         </div>
       </div>
@@ -898,7 +933,7 @@
         <div id="tactical-screen">
           <div class="absolute top-1.5 left-2.5 font-mono-tech text-[10px] font-bold text-sky-300/90 pointer-events-none flex items-center gap-1.5 z-10">
             <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
-            <span>CATCHER TACTICAL PAD // 指でなぞってミット移動</span>
+            <span></span>
           </div>
 
           <div id="flick-hint-badge" class="hidden absolute top-1.5 right-2.5 text-[10px] sm:text-xs font-black text-rose-200 bg-rose-600/95 border border-yellow-300 px-2 py-0.5 rounded pointer-events-none animate-bounce z-10">
@@ -4311,21 +4346,44 @@
           return '全米を震撼させたバズーカ送球の男';
         }
         if (score >= 2350) return '殿堂に名を刻む伝説候補';
-        if (score >= 2100) return 'ワールドの強打者を封じる鉄壁';
-        if (score >= 1900) return '海を渡ったサムライキャッチャー';
-        return '世界最高峰に挑んだ侍チャレンジャー';
+        if (score >= 2100) return 'ワールドの剛腕を操る名司令塔';
+        return '世界最高峰に挑んだ孤高のキャッチャー';
       }
 
-      function computeStatGrade(val) {
-        if (val >= 95) return { letter: 'S', cls: 'rank-S' };
-        if (val >= 82) return { letter: 'A', cls: 'rank-A' };
-        if (val >= 70) return { letter: 'B', cls: 'rank-B' };
-        if (val >= 58) return { letter: 'C', cls: 'rank-C' };
-        if (val >= 45) return { letter: 'D', cls: 'rank-D' };
-        return { letter: 'E', cls: 'rank-E' };
+      function computeCareerAttributes(clearedAll) {
+        const ex = state.stats.excellent;
+        const gd = state.stats.good;
+        const cs = state.stats.caughtStealing;
+        const totalCatches = Math.max(1, ex + gd + state.stats.bad);
+        const catchRate = (ex + gd) / totalCatches;
+
+        const catchVal = Math.min(99, Math.max(35, Math.round(42 + ex * 3.1 + catchRate * 22 + (clearedAll ? 10 : 0))));
+        const blockVal = Math.min(99, Math.max(35, Math.round(40 + gd * 2.4 + ex * 1.4 + state.levelIdx * 6)));
+        const armVal = Math.min(99, Math.max(35, Math.round(44 + cs * 14.5 + (state.levelIdx >= 2 ? 8 : 0))));
+        const eyeVal = Math.min(99, Math.max(35, Math.round(45 + state.score / 55 + ex * 1.2)));
+        const agiVal = Math.min(99, Math.max(35, Math.round(42 + cs * 9.5 + catchRate * 18)));
+        const menVal = Math.min(99, Math.max(40, Math.round(48 + state.levelIdx * 9 + (clearedAll ? 14 : 0) + ex * 0.8)));
+
+        const toGrade = (v) => {
+          if (v >= 90) return 'S';
+          if (v >= 80) return 'A';
+          if (v >= 70) return 'B';
+          if (v >= 60) return 'C';
+          if (v >= 50) return 'D';
+          return 'E';
+        };
+
+        return {
+          catch: { val: catchVal, grade: toGrade(catchVal) },
+          block: { val: blockVal, grade: toGrade(blockVal) },
+          arm: { val: armVal, grade: toGrade(armVal) },
+          eye: { val: eyeVal, grade: toGrade(eyeVal) },
+          agi: { val: agiVal, grade: toGrade(agiVal) },
+          men: { val: menVal, grade: toGrade(menVal) }
+        };
       }
 
-      function drawHexRadarChart(values) {
+      function drawHexagonRadar(attrs) {
         const canvas = ui.radarCanvas;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -4336,181 +4394,130 @@
         const cx = w * 0.5;
         const cy = h * 0.52;
         const maxR = Math.min(w, h) * 0.34;
-        const labels = ['キャッチ', 'ブロック', '肩力', '配球眼', '俊敏性', '精神力'];
-        const count = 6;
+
+        const keys = ['catch', 'block', 'arm', 'eye', 'agi', 'men'];
+        const labels = ['捕球', '阻止', '肩力', '配球', '俊敏', '精神'];
+        const n = 6;
 
         for (let ring = 1; ring <= 4; ring++) {
           const r = (maxR * ring) / 4;
           ctx.beginPath();
-          for (let i = 0; i < count; i++) {
-            const ang = -Math.PI / 2 + (i * Math.PI * 2) / count;
+          for (let i = 0; i < n; i++) {
+            const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
             const px = cx + Math.cos(ang) * r;
             const py = cy + Math.sin(ang) * r;
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = ring === 4 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(148, 163, 184, 0.25)';
+          ctx.strokeStyle = ring === 4 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(148, 163, 184, 0.22)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
 
-        for (let i = 0; i < count; i++) {
-          const ang = -Math.PI / 2 + (i * Math.PI * 2) / count;
+        for (let i = 0; i < n; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
           ctx.lineWidth = 1;
           ctx.stroke();
+
+          const lx = cx + Math.cos(ang) * (maxR + 12);
+          const ly = cy + Math.sin(ang) * (maxR + 10);
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labels[i], lx, ly);
         }
 
         ctx.beginPath();
-        for (let i = 0; i < count; i++) {
-          const ang = -Math.PI / 2 + (i * Math.PI * 2) / count;
-          const norm = Math.max(0.12, Math.min(1, (values[i] || 50) / 100));
-          const r = maxR * norm;
-          const px = cx + Math.cos(ang) * r;
-          const py = cy + Math.sin(ang) * r;
+        keys.forEach((k, i) => {
+          const ratio = Math.max(0.1, Math.min(1, (attrs[k]?.val || 50) / 100));
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+          const px = cx + Math.cos(ang) * maxR * ratio;
+          const py = cy + Math.sin(ang) * maxR * ratio;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
-        }
+        });
         ctx.closePath();
-        const polyGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
-        polyGrad.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-        polyGrad.addColorStop(1, 'rgba(251, 191, 36, 0.42)');
-        ctx.fillStyle = polyGrad;
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
         ctx.fill();
-        ctx.strokeStyle = '#fde047';
+        ctx.strokeStyle = '#facc15';
         ctx.lineWidth = 1.8;
         ctx.stroke();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 8.5px "Noto Sans JP", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (let i = 0; i < count; i++) {
-          const ang = -Math.PI / 2 + (i * Math.PI * 2) / count;
-          const lx = cx + Math.cos(ang) * (maxR + 12);
-          const ly = cy + Math.sin(ang) * (maxR + 9);
-          ctx.fillText(labels[i], lx, ly);
-        }
       }
 
-      function populateCareerProfileCard(clearedAll) {
-        const ex = state.stats.excellent;
-        const gd = state.stats.good;
-        const bd = state.stats.bad;
-        const cs = state.stats.caughtStealing;
-        const totalPitches = Math.max(1, ex + gd + bd);
-        const exRate = ex / totalPitches;
-        const catchSuccessRate = (ex + gd) / totalPitches;
-
-        const catchVal = Math.min(99, Math.max(35, Math.round(45 + catchSuccessRate * 42 + exRate * 14 + state.levelIdx * 2)));
-        const blockVal = Math.min(99, Math.max(35, Math.round(48 + catchSuccessRate * 38 + (clearedAll ? 8 : state.levelIdx * 3))));
-        const armVal = Math.min(99, Math.max(35, Math.round(45 + cs * 18 + (exRate * 16) + state.levelIdx * 2)));
-        const eyeVal = Math.min(99, Math.max(35, Math.round(46 + exRate * 44 + state.levelIdx * 2)));
-        const agiVal = Math.min(99, Math.max(35, Math.round(47 + catchSuccessRate * 34 + cs * 10 + state.levelIdx * 2)));
-        const menVal = Math.min(99, Math.max(40, Math.round(52 + (clearedAll ? 22 : state.levelIdx * 6) + Math.min(18, state.score / 180))));
-
-        const sixVals = [catchVal, blockVal, armVal, eyeVal, agiVal, menVal];
-        const statIds = ['catch', 'block', 'arm', 'eye', 'agi', 'men'];
-        statIds.forEach((key, idx) => {
-          const val = sixVals[idx];
-          const g = computeStatGrade(val);
-          const valEl = document.getElementById(`r-${key}-val`);
-          const grdEl = document.getElementById(`r-${key}-grade`);
-          if (valEl) valEl.textContent = String(val);
-          if (grdEl) {
-            grdEl.textContent = g.letter;
-            grdEl.className = `${g.cls} mr-0.5`;
-          }
-        });
-        drawHexRadarChart(sixVals);
-
-        const attemptNum = getCareerAttemptCount(false);
-        if (ui.profLifeCount) ui.profLifeCount.textContent = `${attemptNum}回目の野球人生`;
-        if (ui.profPlayerTag) ui.profPlayerTag.textContent = `(${getActivePlayerName()})`;
-        if (ui.profTeamName) ui.profTeamName.textContent = state.teamName;
-
-        const granularTitle = getGranularTitle(state.levelIdx, state.score, clearedAll, cs);
-        ui.resultTitle.textContent = granularTitle;
-
-        if (clearedAll) {
-          ui.profClearTag.textContent = 'WORLD CHAMPION';
-          ui.profClearTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-300/50';
-        } else {
-          ui.profClearTag.textContent = 'CAREER END';
-          ui.profClearTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40';
-        }
-
-        ui.statScore.textContent = state.score.toLocaleString();
-        ui.statEx.textContent = String(ex);
-        ui.statGd.textContent = String(gd);
-        ui.statCs.textContent = String(cs);
-
+      function populateChronologyTable(clearedAll) {
         const hsPts = state.stageScores[0];
-        if (hsPts !== null && hsPts !== undefined) {
-          ui.chronHsDesc.textContent = hsPts >= LEVELS[0].quota ? `地方大会突破 (${hsPts} PTS)` : `地方大会挑戦 (${hsPts} PTS)`;
+        const farmPts = state.stageScores[1];
+        const npbPts = state.stageScores[2];
+        const mlbPts = state.stageScores[3];
+
+        if (hsPts !== null) {
+          const passedHs = state.levelIdx > 0 || (state.levelIdx === 0 && clearedAll);
+          ui.chronHsDesc.textContent = passedHs ? `高校規定突破 (${hsPts} PTS)` : `高校時代 (${hsPts} PTS)`;
           ui.chronHsDesc.className = 'text-slate-100 font-bold truncate';
-          ui.chronHsRole.textContent = state.draftRankText || '正捕手';
-          ui.chronHsRole.className = 'shrink-0 text-amber-300 font-bold text-[9px]';
+          ui.chronHsRole.textContent = passedHs ? (state.draftRankText || 'ドラフト指名') : '正捕手';
+          ui.chronHsRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
         } else {
-          ui.chronHsDesc.textContent = '挑戦中';
-          ui.chronHsRole.textContent = '-';
+          ui.chronHsDesc.textContent = `高校在籍中 (${state.stagePoints} PTS)`;
+          ui.chronHsDesc.className = 'text-slate-200 font-bold truncate';
+          ui.chronHsRole.textContent = '正捕手';
+          ui.chronHsRole.className = 'shrink-0 text-amber-300 font-bold text-[8.5px]';
         }
 
-        const farmTeam = state.jblTeamName || (state.levelIdx >= 1 ? state.teamName : '');
-        if (state.levelIdx >= 1 && farmTeam) {
-          const farmPts = state.stageScores[1];
-          ui.chronFarmDesc.textContent = farmPts !== null && farmPts !== undefined
-            ? `${farmTeam} (${farmPts} PTS)`
-            : `${farmTeam} 所属`;
+        const jblClub = state.jblTeamName || 'JBL球団';
+        if (farmPts !== null) {
+          const passedFarm = state.levelIdx > 1 || clearedAll;
+          ui.chronFarmDesc.textContent = `${jblClub} (${farmPts} PTS)`;
           ui.chronFarmDesc.className = 'text-slate-100 font-bold truncate';
-          ui.chronFarmRole.textContent = 'ファーム捕手';
-          ui.chronFarmRole.className = 'shrink-0 text-emerald-300 font-bold text-[9px]';
+          ui.chronFarmRole.textContent = passedFarm ? '一軍昇格' : 'ファーム';
+          ui.chronFarmRole.className = 'shrink-0 text-emerald-300 font-bold text-[8.5px]';
+        } else if (state.levelIdx === 1) {
+          ui.chronFarmDesc.textContent = `${jblClub} 二軍 (${state.stagePoints} PTS)`;
+          ui.chronFarmDesc.className = 'text-slate-200 font-bold truncate';
+          ui.chronFarmRole.textContent = '二軍主力';
+          ui.chronFarmRole.className = 'shrink-0 text-emerald-300 font-bold text-[8.5px]';
         } else {
           ui.chronFarmDesc.textContent = '未到達';
           ui.chronFarmDesc.className = 'text-slate-400 font-bold truncate';
           ui.chronFarmRole.textContent = '-';
-          ui.chronFarmRole.className = 'shrink-0 text-slate-400 font-bold text-[9px]';
+          ui.chronFarmRole.className = 'shrink-0 text-slate-400 font-bold text-[8.5px]';
         }
 
-        const npbTeam = state.jblTeamName || (state.levelIdx >= 2 ? state.teamName : '');
-        if (state.levelIdx >= 2 && npbTeam) {
-          const npbPts = state.stageScores[2];
-          ui.chronNpbDesc.textContent = npbPts !== null && npbPts !== undefined
-            ? `${npbTeam} (${npbPts} PTS)`
-            : `${npbTeam} 一軍`;
+        if (npbPts !== null) {
+          const passedNpb = state.levelIdx > 2 || clearedAll;
+          ui.chronNpbDesc.textContent = `${jblClub} 一軍 (${npbPts} PTS)`;
           ui.chronNpbDesc.className = 'text-slate-100 font-bold truncate';
-          ui.chronNpbRole.textContent = state.levelIdx > 2 ? '主力正捕手' : '一軍捕手';
-          ui.chronNpbRole.className = 'shrink-0 text-sky-300 font-bold text-[9px]';
+          ui.chronNpbRole.textContent = passedNpb ? 'WBL移籍' : '一軍正捕手';
+          ui.chronNpbRole.className = 'shrink-0 text-sky-300 font-bold text-[8.5px]';
+        } else if (state.levelIdx === 2) {
+          ui.chronNpbDesc.textContent = `${jblClub} 一軍 (${state.stagePoints} PTS)`;
+          ui.chronNpbDesc.className = 'text-slate-200 font-bold truncate';
+          ui.chronNpbRole.textContent = '一軍挑戦中';
+          ui.chronNpbRole.className = 'shrink-0 text-sky-300 font-bold text-[8.5px]';
         } else {
           ui.chronNpbDesc.textContent = '未到達';
           ui.chronNpbDesc.className = 'text-slate-400 font-bold truncate';
           ui.chronNpbRole.textContent = '-';
-          ui.chronNpbRole.className = 'shrink-0 text-slate-400 font-bold text-[9px]';
+          ui.chronNpbRole.className = 'shrink-0 text-slate-400 font-bold text-[8.5px]';
         }
 
-        const mlbTeam = state.wblTeamName || (state.levelIdx >= 3 ? state.teamName : '');
-        if (state.levelIdx >= 3 && mlbTeam) {
-          const mlbPts = state.stageScores[3];
-          if (clearedAll) {
-            ui.chronMlbDesc.textContent = `${mlbTeam} 世界制覇 (${mlbPts ?? state.stagePoints} PTS)`;
-            ui.chronMlbRole.textContent = '世界一正捕手';
-            ui.chronMlbRole.className = 'shrink-0 text-amber-300 font-bold text-[9px]';
-          } else {
-            ui.chronMlbDesc.textContent = mlbPts !== null && mlbPts !== undefined
-              ? `${mlbTeam} (${mlbPts} PTS)`
-              : `${mlbTeam} 挑戦中`;
-            ui.chronMlbRole.textContent = 'WBL捕手';
-            ui.chronMlbRole.className = 'shrink-0 text-rose-300 font-bold text-[9px]';
-          }
+        const wblClub = state.wblTeamName || state.teamName;
+        if (mlbPts !== null || state.levelIdx === 3) {
+          const ptsDisplay = mlbPts !== null ? mlbPts : state.stagePoints;
+          ui.chronMlbDesc.textContent = `${wblClub} (${ptsDisplay} PTS)`;
+          ui.chronMlbDesc.className = 'text-amber-200 font-bold truncate';
+          ui.chronMlbRole.textContent = clearedAll ? '世界制覇' : 'WBL挑戦';
+          ui.chronMlbRole.className = 'shrink-0 text-rose-300 font-bold text-[8.5px]';
         } else {
           ui.chronMlbDesc.textContent = '未到達';
           ui.chronMlbDesc.className = 'text-slate-400 font-bold truncate';
           ui.chronMlbRole.textContent = '-';
-          ui.chronMlbRole.className = 'shrink-0 text-slate-400 font-bold text-[9px]';
+          ui.chronMlbRole.className = 'shrink-0 text-slate-400 font-bold text-[8.5px]';
         }
       }
 
@@ -4519,94 +4526,115 @@
         state.phase = 'GAMEOVER';
         hideJudgment();
         ui.stealBanner.classList.add('hidden');
-        ui.flickHintBadge.classList.add('hidden');
         ui.runnerIndicator.classList.add('hidden');
-        ui.practiceExitBtn.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
 
-        if (useThree) {
-          if (baseballMesh) baseballMesh.visible = false;
-          if (ballShadowMesh) ballShadowMesh.visible = false;
-          if (trailLine) trailLine.visible = false;
-          if (throwBallMesh) throwBallMesh.visible = false;
-          if (runner1BMesh) runner1BMesh.visible = false;
-        } else {
-          fbBall.visible = false;
-          fbThrowBall.visible = false;
-          fbRunnerPos.visible = false;
-          fbTrail.length = 0;
+        const lifeNum = getCareerAttemptCount(true);
+        const titleText = getGranularTitle(state.levelIdx, state.score, clearedAll, state.stats.caughtStealing);
+        const rankInfo = recordScoreToRanking(clearedAll);
+
+        if (ui.profClearTag) {
+          if (clearedAll) {
+            ui.profClearTag.textContent = 'WORLD CHAMPION';
+            ui.profClearTag.className = 'text-[8px] sm:text-[9px] font-black px-1.5 py-0 rounded bg-amber-400/20 text-amber-300 border border-amber-300/50 leading-tight shrink-0';
+          } else {
+            ui.profClearTag.textContent = `${LEVELS[state.levelIdx].shortName}終了`;
+            ui.profClearTag.className = 'text-[8px] sm:text-[9px] font-black px-1.5 py-0 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 leading-tight shrink-0';
+          }
+        }
+        if (ui.profPlayerTag) {
+          ui.profPlayerTag.textContent = `(${getActivePlayerName()})`;
+        }
+        if (ui.profLifeCount) {
+          ui.profLifeCount.textContent = `${lifeNum}回目の野球人生`;
         }
 
-        if (state.mode !== 'PRACTICE') {
-          recordScoreToRanking(clearedAll);
+        ui.resultTitle.textContent = titleText;
+        if (ui.profTeamName) {
+          ui.profTeamName.textContent = state.teamName;
         }
-
-        populateCareerProfileCard(clearedAll);
+        ui.statScore.textContent = state.score.toLocaleString();
         refreshProfileRankDisplay();
+
+        const attrs = computeCareerAttributes(clearedAll);
+        const setAttrEl = (prefix, obj) => {
+          const gEl = document.getElementById(`r-${prefix}-grade`);
+          const vEl = document.getElementById(`r-${prefix}-val`);
+          if (gEl) {
+            gEl.textContent = obj.grade;
+            gEl.className = `rank-${obj.grade} mr-0.5`;
+          }
+          if (vEl) vEl.textContent = String(obj.val);
+        };
+        setAttrEl('catch', attrs.catch);
+        setAttrEl('block', attrs.block);
+        setAttrEl('arm', attrs.arm);
+        setAttrEl('eye', attrs.eye);
+        setAttrEl('agi', attrs.agi);
+        setAttrEl('men', attrs.men);
+        drawHexagonRadar(attrs);
+
+        populateChronologyTable(clearedAll);
+
+        ui.statEx.textContent = String(state.stats.excellent);
+        ui.statGd.textContent = String(state.stats.good);
+        ui.statCs.textContent = String(state.stats.caughtStealing);
         ui.gameoverOverlay.classList.remove('hidden');
       }
 
-      function resetAllOverlays() {
-        clearPendingNextPitchTimer();
+      function hideAllOverlays() {
         ui.startOverlay.classList.add('hidden');
         ui.selectionOverlay.classList.add('hidden');
         ui.practiceOverlay.classList.add('hidden');
         ui.gameoverOverlay.classList.add('hidden');
         ui.rankingModal.classList.add('hidden');
         ui.levelupBanner.classList.add('hidden');
-        ui.stealBanner.classList.add('hidden');
-        ui.flickHintBadge.classList.add('hidden');
-        hideJudgment();
       }
 
-      function startSession(config) {
+      function startGameSession(options) {
         sound.init();
-        resetAllOverlays();
+        clearPendingNextPitchTimer();
+        hideAllOverlays();
 
-        const mode = config.mode || 'MATCH';
-        const startLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, Number(config.startLevelIdx) || 0));
-        const speedMode = config.speedMode || 'STANDARD';
-        const practiceSpeedMode = config.practiceSpeedMode || 'STANDARD';
-        const practiceHand = config.practiceHand || 'RANDOM';
-        const practiceForm = config.practiceForm || 'RANDOM';
+        const mode = options.mode || 'MATCH';
+        const startLevelIdx = options.startLevelIdx || 0;
+        const speedMode = options.speedMode || 'STANDARD';
 
+        state.mode = mode;
+        state.speedMode = speedMode;
         state.lastPlayedConfig = {
           mode,
           startLevelIdx,
           speedMode,
-          practiceSpeedMode,
-          practiceHand,
-          practiceForm
+          practiceSpeedMode: state.practiceSpeedMode,
+          practiceHand: state.practiceHand,
+          practiceForm: state.practiceForm
         };
 
-        if (mode !== 'PRACTICE') {
-          getCareerAttemptCount(true);
-        }
-
-        state.mode = mode;
-        state.practiceStartLevelIdx = startLevelIdx;
-        state.practiceSpeedMode = practiceSpeedMode;
-        state.practiceHand = practiceHand;
-        state.practiceForm = practiceForm;
-        state.speedMode = mode === 'PRACTICE' ? practiceSpeedMode : speedMode;
-
-        state.levelIdx = mode === 'PRACTICE' ? startLevelIdx : 0;
+        state.levelIdx = startLevelIdx;
         state.pitchesInLevel = 0;
         state.stealsInLevel = 0;
         state.stagePoints = 0;
         state.stageScores = [null, null, null, null];
-        state.jblTeamName = '';
-        state.wblTeamName = '';
+        state.jblTeamName = startLevelIdx >= 1 ? JBL_CLUBS[0].name : '';
+        state.wblTeamName = startLevelIdx >= 3 ? WBL_CLUBS[0].name : '';
         state.score = 0;
-        state.teamName = DEFAULT_HS_TEAM;
+        state.teamName = startLevelIdx >= 3
+          ? WBL_CLUBS[0].name
+          : (startLevelIdx >= 1 ? JBL_CLUBS[0].name : DEFAULT_HS_TEAM);
         state.draftRankText = '';
         state.wblContractText = '';
         state.stats = { excellent: 0, good: 0, bad: 0, caughtStealing: 0 };
+        state.mittNorm = { x: 0, y: 0 };
         state.hasRunner1B = false;
         state.isStealing = false;
+        state.stealRunElapsed = 0;
+        state.stealProgress = 0;
         state.stealResolved = false;
         state.stealPointsAwarded = false;
         state.lastCatchQuality = null;
 
+        updateMittVisuals(0, 0);
         applyStadiumTheme(state.levelIdx);
         assignNewPitcher(true);
         updateHUD();
@@ -4615,33 +4643,23 @@
 
       window.handleStartClick = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        startSession({
-          mode: 'MATCH',
-          startLevelIdx: 0,
-          speedMode: 'STANDARD'
-        });
+        startGameSession({ mode: 'MATCH', startLevelIdx: 0, speedMode: 'STANDARD' });
       };
 
       window.handleStartRealSpeedClick = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        startSession({
-          mode: 'MATCH',
-          startLevelIdx: 0,
-          speedMode: 'REAL'
-        });
+        startGameSession({ mode: 'MATCH', startLevelIdx: 0, speedMode: 'REAL' });
       };
 
       window.handleOpenPracticeMenu = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
+        sound.init();
         clearPendingNextPitchTimer();
         state.phase = 'IDLE';
-        state.isStealing = false;
-        state.hasRunner1B = false;
         hideJudgment();
         ui.stealBanner.classList.add('hidden');
-        ui.flickHintBadge.classList.add('hidden');
         ui.runnerIndicator.classList.add('hidden');
-        ui.practiceExitBtn.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
         ui.startOverlay.classList.add('hidden');
         ui.selectionOverlay.classList.add('hidden');
         ui.gameoverOverlay.classList.add('hidden');
@@ -4649,55 +4667,50 @@
         ui.practiceOverlay.classList.remove('hidden');
       };
 
-      window.selectPracticeSpeed = function (speedVal, e) {
+      window.selectPracticeSpeed = function (speedKey, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        state.practiceSpeedMode = speedVal;
+        state.practiceSpeedMode = speedKey;
         document.querySelectorAll('.prac-speed-btn').forEach((btn) => {
-          if (btn.getAttribute('data-prac-speed') === speedVal) btn.classList.add('chip-active');
+          if (btn.getAttribute('data-prac-speed') === speedKey) btn.classList.add('chip-active');
           else btn.classList.remove('chip-active');
         });
       };
 
-      window.selectPracticeHand = function (handVal, e) {
+      window.selectPracticeHand = function (handKey, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        state.practiceHand = handVal;
+        state.practiceHand = handKey;
         document.querySelectorAll('.prac-hand-btn').forEach((btn) => {
-          if (btn.getAttribute('data-prac-hand') === handVal) btn.classList.add('chip-active');
+          if (btn.getAttribute('data-prac-hand') === handKey) btn.classList.add('chip-active');
           else btn.classList.remove('chip-active');
         });
       };
 
-      window.selectPracticeForm = function (formVal, e) {
+      window.selectPracticeForm = function (formKey, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        state.practiceForm = formVal;
+        state.practiceForm = formKey;
         document.querySelectorAll('.prac-form-btn').forEach((btn) => {
-          if (btn.getAttribute('data-prac-form') === formVal) btn.classList.add('chip-active');
+          if (btn.getAttribute('data-prac-form') === formKey) btn.classList.add('chip-active');
           else btn.classList.remove('chip-active');
         });
       };
 
       window.handleStartPracticeLevel = function (levelIdx, e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        startSession({
+        state.practiceStartLevelIdx = levelIdx;
+        startGameSession({
           mode: 'PRACTICE',
           startLevelIdx: levelIdx,
-          speedMode: state.practiceSpeedMode,
-          practiceSpeedMode: state.practiceSpeedMode,
-          practiceHand: state.practiceHand,
-          practiceForm: state.practiceForm
+          speedMode: state.practiceSpeedMode
         });
       };
 
       window.handleRestartClick = function (e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        const cfg = state.lastPlayedConfig || {};
-        startSession({
-          mode: cfg.mode || 'MATCH',
-          startLevelIdx: cfg.startLevelIdx || 0,
-          speedMode: cfg.speedMode || 'STANDARD',
-          practiceSpeedMode: cfg.practiceSpeedMode || 'STANDARD',
-          practiceHand: cfg.practiceHand || 'RANDOM',
-          practiceForm: cfg.practiceForm || 'RANDOM'
+        const cfg = state.lastPlayedConfig || { mode: 'MATCH', startLevelIdx: 0, speedMode: 'STANDARD' };
+        startGameSession({
+          mode: cfg.mode,
+          startLevelIdx: cfg.startLevelIdx,
+          speedMode: cfg.speedMode
         });
       };
 
@@ -4705,21 +4718,11 @@
         if (e) { e.preventDefault(); e.stopPropagation(); }
         clearPendingNextPitchTimer();
         state.phase = 'IDLE';
-        state.isStealing = false;
-        state.hasRunner1B = false;
-        resetAllOverlays();
-        if (useThree) {
-          if (baseballMesh) baseballMesh.visible = false;
-          if (ballShadowMesh) ballShadowMesh.visible = false;
-          if (trailLine) trailLine.visible = false;
-          if (throwBallMesh) throwBallMesh.visible = false;
-          if (runner1BMesh) runner1BMesh.visible = false;
-        } else {
-          fbBall.visible = false;
-          fbThrowBall.visible = false;
-          fbRunnerPos.visible = false;
-          fbTrail.length = 0;
-        }
+        hideJudgment();
+        ui.stealBanner.classList.add('hidden');
+        ui.runnerIndicator.classList.add('hidden');
+        ui.flickHintBadge.classList.add('hidden');
+        hideAllOverlays();
         syncNicknameInputs(customNickname);
         updateSyncStatusUI();
         ui.startOverlay.classList.remove('hidden');
@@ -4727,169 +4730,180 @@
 
       /**
        * =========================================================================
-       * 7. CONTROL PAD & KEYBOARD INPUTS (1:1 EXACT FINGER ALIGNMENT)
+       * 7. TACTICAL PAD CONTROLS (POINTER + TOUCH + KEYBOARD)
        * =========================================================================
        */
-      function updateMittVisuals(exactScreenPx = null) {
-        const nx = state.mittNorm.x;
-        const ny = state.mittNorm.y;
+      let isTrackingPad = false;
+      let activePointerId = null;
+      let lastPadClientY = null;
+      let flickTriggeredThisGesture = false;
+      let activeTouchId = null;
+      let lastTouchY = null;
 
-        if (useThree && mittGroup) {
-          const worldX = nx * (SZ.width * 0.5);
-          const worldY = SZ.centerY + ny * (SZ.height * 0.5);
-          mittGroup.position.x = worldX;
-          mittGroup.position.y = worldY;
-          mittGroup.position.z = SZ.catchZ;
-          mittGroup.rotation.y = -worldX * 0.35;
-          mittGroup.rotation.x = (worldY - SZ.centerY) * 0.25;
-        }
+      function updateMittVisuals(nx, ny) {
+        const clampedX = Math.max(-1.25, Math.min(1.25, nx));
+        const clampedY = Math.max(-1.25, Math.min(1.25, ny));
+        state.mittNorm.x = clampedX;
+        state.mittNorm.y = clampedY;
 
-        const szRect = ui.padStrikeZone.getBoundingClientRect();
-        if (szRect.width > 0 && szRect.height > 0) {
-          if (exactScreenPx) {
-            ui.padCursor.style.left = `${exactScreenPx.x}px`;
-            ui.padCursor.style.top = `${exactScreenPx.y}px`;
-          } else {
-            const curX = szRect.width * 0.5 + nx * (szRect.width * 0.5);
-            const curY = szRect.height * 0.5 - ny * (szRect.height * 0.5);
-            ui.padCursor.style.left = `${curX}px`;
-            ui.padCursor.style.top = `${curY}px`;
-          }
-        }
+        const padW = ui.padStrikeZone.clientWidth || 180;
+        const padH = ui.padStrikeZone.clientHeight || 160;
+        const px = (0.5 + clampedX * 0.5) * padW;
+        const py = (0.5 - clampedY * 0.5) * padH;
+
+        ui.padCursor.style.left = `${px}px`;
+        ui.padCursor.style.top = `${py}px`;
 
         if (ui.monPosX) {
-          const signX = nx >= 0 ? '+' : '';
-          const signY = ny >= 0 ? '+' : '';
-          ui.monPosX.textContent = `${signX}${nx.toFixed(2)}`;
-          ui.monPosY.textContent = `${signY}${ny.toFixed(2)}`;
+          ui.monPosX.textContent = `${clampedX >= 0 ? '+' : ''}${clampedX.toFixed(2)}`;
+        }
+        if (ui.monPosY) {
+          ui.monPosY.textContent = `${clampedY >= 0 ? '+' : ''}${clampedY.toFixed(2)}`;
+        }
+
+        if (useThree && mittGroup) {
+          mittGroup.position.x = clampedX * (SZ.width * 0.5);
+          mittGroup.position.y = SZ.centerY + clampedY * (SZ.height * 0.5);
+          mittGroup.position.z = SZ.catchZ;
         }
       }
 
-      function setMittFromScreenPoint(clientX, clientY) {
-        const szRect = ui.padStrikeZone.getBoundingClientRect();
-        const screenRect = ui.tacticalScreen.getBoundingClientRect();
-        if (szRect.width <= 0 || szRect.height <= 0) return;
-
-        // 1:1 normalized coordinates directly mapped to #pad-strike-zone (no artificial 1.1x multiplier offset)
-        const rawNormX = ((clientX - szRect.left) / szRect.width) * 2 - 1;
-        const rawNormY = -(((clientY - szRect.top) / szRect.height) * 2 - 1);
-
-        state.mittNorm.x = Math.max(-1.15, Math.min(1.15, rawNormX));
-        state.mittNorm.y = Math.max(-1.15, Math.min(1.15, rawNormY));
-
-        // Clamp visual cursor directly under the fingertip within #tactical-screen bounds
-        const clampedClientX = screenRect.width > 0
-          ? Math.max(screenRect.left + 14, Math.min(screenRect.right - 14, clientX))
-          : clientX;
-        const clampedClientY = screenRect.height > 0
-          ? Math.max(screenRect.top + 14, Math.min(screenRect.bottom - 14, clientY))
-          : clientY;
-
-        updateMittVisuals({
-          x: clampedClientX - szRect.left,
-          y: clampedClientY - szRect.top
-        });
+      function mapClientXYToStrikeZone(clientX, clientY) {
+        const rect = ui.padStrikeZone.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const relX = (clientX - rect.left) / rect.width;
+        const relY = (clientY - rect.top) / rect.height;
+        const nx = (relX - 0.5) * 2;
+        const ny = -(relY - 0.5) * 2;
+        updateMittVisuals(nx, ny);
       }
 
-      let activePointerId = null;
-      let lastPointerY = 0;
-      let lastPointerTime = 0;
-      let swipeDownAccum = 0;
+      function checkDownwardFlick(deltaY) {
+        if (flickTriggeredThisGesture) return;
+        if (deltaY > 14 && state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
+          flickTriggeredThisGesture = true;
+          triggerThrowToSecond();
+        }
+      }
 
-      function handlePadPointerDown(e) {
+      ui.tacticalScreen.addEventListener('pointerdown', (e) => {
         sound.init();
-        if (state.phase === 'IDLE' || state.phase === 'GAMEOVER') return;
+        if (e.pointerType === 'touch') return;
+        isTrackingPad = true;
         activePointerId = e.pointerId;
-        lastPointerY = e.clientY;
-        lastPointerTime = performance.now();
-        swipeDownAccum = 0;
-        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
-        setMittFromScreenPoint(e.clientX, e.clientY);
-      }
-
-      function handlePadPointerMove(e) {
-        if (activePointerId !== e.pointerId) return;
-        const now = performance.now();
-        const dtMs = Math.max(1, now - lastPointerTime);
-        const dy = e.clientY - lastPointerY;
-
-        if (dy > 0) {
-          swipeDownAccum += dy;
-          const vy = dy / dtMs;
-          if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
-            if (swipeDownAccum > 28 || vy > 0.55) {
-              swipeDownAccum = 0;
-              triggerThrowToSecond();
-            }
-          }
-        } else {
-          swipeDownAccum = 0;
-        }
-
-        lastPointerY = e.clientY;
-        lastPointerTime = now;
-        setMittFromScreenPoint(e.clientX, e.clientY);
-      }
-
-      function releasePointer(e) {
-        if (activePointerId === e.pointerId) {
-          activePointerId = null;
-          swipeDownAccum = 0;
-        }
-      }
-
-      ui.tacticalScreen.addEventListener('pointerdown', handlePadPointerDown);
-      ui.tacticalScreen.addEventListener('pointermove', handlePadPointerMove);
-      ui.tacticalScreen.addEventListener('pointerup', releasePointer);
-      ui.tacticalScreen.addEventListener('pointercancel', releasePointer);
-
-      ui.controlPad.addEventListener('pointerdown', (e) => {
-        if (e.target === ui.controlPad || e.target.id === 'tactical-bezel') {
-          handlePadPointerDown(e);
-        }
+        lastPadClientY = e.clientY;
+        flickTriggeredThisGesture = false;
+        try { ui.tacticalScreen.setPointerCapture(e.pointerId); } catch (_) {}
+        mapClientXYToStrikeZone(e.clientX, e.clientY);
       });
-      ui.controlPad.addEventListener('pointermove', handlePadPointerMove);
-      ui.controlPad.addEventListener('pointerup', releasePointer);
-      ui.controlPad.addEventListener('pointercancel', releasePointer);
+
+      ui.tacticalScreen.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (!isTrackingPad || e.pointerId !== activePointerId) return;
+        if (lastPadClientY !== null) {
+          checkDownwardFlick(e.clientY - lastPadClientY);
+        }
+        lastPadClientY = e.clientY;
+        mapClientXYToStrikeZone(e.clientX, e.clientY);
+      });
+
+      function endPointerTracking(e) {
+        if (e && e.pointerType === 'touch') return;
+        if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+        isTrackingPad = false;
+        activePointerId = null;
+        lastPadClientY = null;
+        flickTriggeredThisGesture = false;
+      }
+      ui.tacticalScreen.addEventListener('pointerup', endPointerTracking);
+      ui.tacticalScreen.addEventListener('pointercancel', endPointerTracking);
+
+      ui.tacticalScreen.addEventListener('touchstart', (e) => {
+        sound.init();
+        if (!e.changedTouches || e.changedTouches.length === 0) return;
+        const t = e.changedTouches[0];
+        activeTouchId = t.identifier;
+        lastTouchY = t.clientY;
+        flickTriggeredThisGesture = false;
+        isTrackingPad = true;
+        mapClientXYToStrikeZone(t.clientX, t.clientY);
+      }, { passive: true });
+
+      ui.tacticalScreen.addEventListener('touchmove', (e) => {
+        if (!isTrackingPad || activeTouchId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === activeTouchId) {
+            if (lastTouchY !== null) {
+              checkDownwardFlick(t.clientY - lastTouchY);
+            }
+            lastTouchY = t.clientY;
+            mapClientXYToStrikeZone(t.clientX, t.clientY);
+            break;
+          }
+        }
+      }, { passive: true });
+
+      function endTouchTracking(e) {
+        if (!e.changedTouches) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) {
+            isTrackingPad = false;
+            activeTouchId = null;
+            lastTouchY = null;
+            flickTriggeredThisGesture = false;
+            break;
+          }
+        }
+      }
+      ui.tacticalScreen.addEventListener('touchend', endTouchTracking, { passive: true });
+      ui.tacticalScreen.addEventListener('touchcancel', endTouchTracking, { passive: true });
 
       window.addEventListener('keydown', (e) => {
         if (state.phase === 'IDLE' || state.phase === 'GAMEOVER') return;
-        const step = 0.16;
+        const step = 0.14;
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-          state.mittNorm.x = Math.max(-1.25, state.mittNorm.x - step);
-          updateMittVisuals();
+          updateMittVisuals(state.mittNorm.x - step, state.mittNorm.y);
         } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-          state.mittNorm.x = Math.min(1.25, state.mittNorm.x + step);
-          updateMittVisuals();
+          updateMittVisuals(state.mittNorm.x + step, state.mittNorm.y);
         } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-          state.mittNorm.y = Math.min(1.25, state.mittNorm.y + step);
-          updateMittVisuals();
+          updateMittVisuals(state.mittNorm.x, state.mittNorm.y + step);
         } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
           if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
             triggerThrowToSecond();
           } else {
-            state.mittNorm.y = Math.max(-1.25, state.mittNorm.y - step);
-            updateMittVisuals();
-          }
-        } else if (e.key === ' ') {
-          if (state.phase === 'POST_CATCH' && state.isStealing && !state.stealResolved) {
-            e.preventDefault();
-            triggerThrowToSecond();
+            updateMittVisuals(state.mittNorm.x, state.mittNorm.y - step);
           }
         }
       });
 
       /**
        * =========================================================================
-       * 8. MAIN ANIMATION LOOP & RESIZE
+       * 8. MAIN SIMULATION & RENDER LOOP
        * =========================================================================
        */
-      let lastFrameTime = performance.now();
+      let lastTime = performance.now();
+
+      function handleResize() {
+        const w = ui.viewport.clientWidth || window.innerWidth;
+        const h = ui.viewport.clientHeight || Math.floor(window.innerHeight * 0.66);
+        if (useThree && renderer && camera) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        } else if (ctx2d) {
+          ui.canvas.width = w;
+          ui.canvas.height = h;
+        }
+        updateMittVisuals(state.mittNorm.x, state.mittNorm.y);
+      }
+      window.addEventListener('resize', handleResize);
 
       function animate(now) {
         requestAnimationFrame(animate);
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-        lastFrameTime = now;
+        const rawDt = (now - lastTime) / 1000;
+        lastTime = now;
+        const dt = Math.min(rawDt, 0.05);
 
         if (catchMarkerTimer > 0) {
           catchMarkerTimer -= dt;
@@ -4905,8 +4919,7 @@
 
         if (state.phase === 'WINDUP') {
           state.windupTimer += dt;
-          const windupDur = state.speedMode === 'REAL' ? 1.15 : 0.95;
-          const p = Math.min(1, state.windupTimer / windupDur);
+          const p = Math.min(1, state.windupTimer / 0.85);
           applyPitcherAnimation(p);
           if (p >= 1) {
             releasePitch();
@@ -4914,116 +4927,91 @@
         } else if (state.phase === 'PITCHING' && state.pitch) {
           state.pitch.elapsed += dt;
           const t = Math.min(1, state.pitch.elapsed / state.pitch.duration);
+          applyPitcherAnimation(1);
+
+          if (!useThree && t > 0.72 && t < 0.92) {
+            fbBatterSwing = (t - 0.72) / 0.20;
+          } else if (!useThree) {
+            fbBatterSwing = 0;
+          }
+
           const pos = computeBallPositionAtT(state.pitch, t);
 
           if (useThree && baseballMesh) {
             baseballMesh.position.set(pos.x, pos.y, pos.z);
-            baseballMesh.rotateOnAxis(state.pitch.spinAxis, state.pitch.angularVel);
+            baseballMesh.rotateOnAxis(state.pitch.spinAxis, state.pitch.angularVel * dt * 60);
 
             ballShadowMesh.position.set(pos.x, 0.02, pos.z);
-            const shadowScale = Math.max(0.35, 1.0 - pos.y * 0.25);
+            const shadowScale = Math.max(0.35, 1.15 - pos.y * 0.42);
             ballShadowMesh.scale.set(shadowScale, shadowScale, 1);
 
             state.pitch.trailPoints.push(new THREE.Vector3(pos.x, pos.y, pos.z));
-            if (state.pitch.trailPoints.length > 9) {
-              state.pitch.trailPoints.shift();
-            }
+            if (state.pitch.trailPoints.length > 7) state.pitch.trailPoints.shift();
             trailLine.geometry.setFromPoints(state.pitch.trailPoints);
-          } else {
+          } else if (!useThree) {
             fbBall.x = pos.x;
             fbBall.y = pos.y;
             fbBall.z = pos.z;
-            fbBall.rotX += state.pitch.spinAxis[0] * state.pitch.angularVel;
-            fbBall.rotY += state.pitch.spinAxis[1] * state.pitch.angularVel;
-            fbBall.rotZ += state.pitch.spinAxis[2] * state.pitch.angularVel;
+            fbBall.rotX += state.pitch.spinAxis[0] * state.pitch.angularVel * dt * 60;
+            fbBall.rotY += state.pitch.spinAxis[1] * state.pitch.angularVel * dt * 60;
+            fbBall.rotZ += state.pitch.spinAxis[2] * state.pitch.angularVel * dt * 60;
             fbTrail.push({ x: pos.x, y: pos.y, z: pos.z });
-            if (fbTrail.length > 9) fbTrail.shift();
-          }
-
-          if (t >= 0.78 && t <= 0.92 && state.lastCatchQuality === null) {
-            if (useThree && batterRig) {
-              const sw = (t - 0.78) / 0.14;
-              batterRig.chest.rotation.y = -sw * 1.1;
-              batterRig.rightArm.shoulder.rotation.x = -1.35 + sw * 1.4;
-            } else {
-              fbBatterSwing = (t - 0.78) / 0.14;
-            }
+            if (fbTrail.length > 7) fbTrail.shift();
           }
 
           if (t >= 1) {
-            if (useThree && batterRig) {
-              batterRig.chest.rotation.y = 0;
-              batterRig.rightArm.shoulder.rotation.x = -1.35;
-            } else {
-              fbBatterSwing = 0;
-            }
             evaluateCatch();
           }
         } else if (state.phase === 'POST_CATCH') {
           state.postTimer += dt;
-          if (state.isStealing && !state.stealResolved) {
-            if (state.lastCatchQuality === 'BAD') {
-              resolveStealOutcome(false, '捕球ミスで送球できず…二塁セーフ (+0 PTS)');
-            } else if (state.postTimer >= 1.15) {
-              resolveStealOutcome(false, '送球間に合わず…盗塁セーフ (+0 PTS)');
-            }
-          } else {
-            if (state.postTimer >= 0.85) {
+          const waitLimit = (state.isStealing && !state.stealResolved) ? 1.35 : 0.85;
+          if (state.postTimer >= waitLimit) {
+            if (state.isStealing && !state.stealResolved) {
+              resolveStealOutcome(false, '送球せず…二塁セーフ (+0 PTS)');
+            } else {
               prepareNextPitch();
             }
           }
         } else if (state.phase === 'THROWING_2B') {
           state.throwTimer += dt;
-          const pThrow = Math.min(1, state.throwTimer / state.throwDuration);
-          const bx = 0 + (0 - 0) * pThrow;
-          const bz = 0.2 + (-38.6 - 0.2) * pThrow;
-          const by = 0.95 + Math.sin(pThrow * Math.PI) * 1.25;
+          const tp = Math.min(1, state.throwTimer / state.throwDuration);
+
+          const targetX = 0;
+          const targetZ = -38.6;
+          const curX = targetX * tp;
+          const curZ = 0.2 + (targetZ - 0.2) * tp;
+          const curY = 0.95 + Math.sin(tp * Math.PI) * 1.15;
 
           if (useThree && throwBallMesh) {
-            throwBallMesh.position.set(bx, by, bz);
-          } else {
-            fbThrowBall.x = bx;
-            fbThrowBall.y = by;
-            fbThrowBall.z = bz;
+            throwBallMesh.position.set(curX, curY, curZ);
+          } else if (!useThree) {
+            fbThrowBall.x = curX;
+            fbThrowBall.y = curY;
+            fbThrowBall.z = curZ;
           }
 
-          if (pThrow >= 1) {
-            if (state.throwResultOut) {
-              resolveStealOutcome(true, `二塁タッチアウト！ (+${CAUGHT_STEALING_POINTS} PTS)`);
-            } else {
-              resolveStealOutcome(false, 'タッチがわずかに遅れ…二塁セーフ (+0 PTS)');
-            }
+          if (tp >= 1) {
+            resolveStealOutcome(
+              state.throwResultOut,
+              state.throwResultOut ? `二塁タッチアウト！ (+${CAUGHT_STEALING_POINTS} PTS)` : '二塁セーフ！ (+0 PTS)'
+            );
           }
         }
 
         if (useThree && renderer && scene && camera) {
           renderer.render(scene, camera);
-        } else if (!useThree && ctx2d) {
+        } else {
           renderFallback3D();
         }
       }
 
-      function handleResize() {
-        const w = ui.viewport.clientWidth || window.innerWidth;
-        const h = ui.viewport.clientHeight || Math.floor(window.innerHeight * 0.66);
-
-        if (useThree && renderer && camera) {
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-          renderer.setSize(w, h);
-        } else if (ctx2d) {
-          ui.canvas.width = w;
-          ui.canvas.height = h;
-        }
-        updateMittVisuals();
-      }
-
-      window.addEventListener('resize', handleResize);
-
-      initScene();
       syncNicknameInputs(customNickname);
+      if (ui.profPlayerTag) {
+        ui.profPlayerTag.textContent = `(${getActivePlayerName()})`;
+      }
       updateSyncStatusUI();
-      updateMittVisuals();
+      initScene();
+      updateMittVisuals(0, 0);
       updateHUD();
       requestAnimationFrame(animate);
     })();
